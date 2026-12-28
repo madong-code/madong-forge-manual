@@ -61,6 +61,28 @@ bash scripts/cli.sh madong-download:template --admin --repo=file:///path/to/loca
 | `--force` / `-f` | 目标目录已存在时强制更新（默认跳过） |
 | `--repo` | 单目标仓库地址覆盖，便于离线镜像/本地仓库验证 |
 
+### 下载配置（根目录 `config/`）
+
+命令内不硬编码仓库与镜像，默认配置来自 `backend/config/install.json`（对应 PHP `config/install.php` 的 `download` 段），由 `backend/config/config.go` 随 `app.json` 一起内嵌加载：
+
+```json
+{
+  "install": {
+    "download": {
+      "default_branch": "main",
+      "method": "git",
+      "mirror": "github",
+      "mirrors": { "github": { "repositories": { "single": "...", "aura": "...", "web": "...", "skills": "..." } } },
+      "admin_variant": "single",
+      "templates": { "admin": "template/admin", "web": "template/web" },
+      "extra": { "skills": "skills" }
+    }
+  }
+}
+```
+
+覆盖优先级（低→高）：`config/*.json` 内嵌默认 → `backend/config.local.json` 的 `install.download` → `MADONG_*` 环境变量；命令行参数最高。支持 `MADONG_INSTALL_DOWNLOAD_BRANCH`、`MADONG_INSTALL_DOWNLOAD_METHOD`、`MADONG_INSTALL_DOWNLOAD_MIRROR`、`MADONG_INSTALL_ADMIN_VARIANT`、`MADONG_INSTALL_DOWNLOAD_FALLBACK`。
+
 下载方式：
 - `git`：目标已是带 `origin` 的有效仓库时执行 `git pull origin <branch>`；否则先克隆到 `.template-tmp/`，再替换目标目录，避免半成品落盘。
 - `zip`：按镜像归档模板生成地址（`github.com/{path}/archive/refs/heads/{branch}.zip` 等），用 `net/http` 下载后安全解压（剥离顶层目录、拒绝 `..` 穿越）；`gitee`/`gitcode` 强制直连。

@@ -4,8 +4,17 @@
   <meta charset="UTF-8" />
   <title>页面未找到 · madong-forge 开发手册</title>
   <link rel="icon" type="image/png" href="assets/img/logo.png" />
-  <meta http-equiv="refresh" content="0; url=./" />
-  <script>location.replace('./');</script>
+  <script>
+    (function () {
+      // GitHub Pages 用户站点部署在 /<repo>/ 子路径；404 可能发生在任意深层路径，
+      // 因此按主机名推导仓库根，避免相对 "./" 跳到缺失文件所在目录。
+      var seg = location.pathname.split('/');
+      var root = /\.github\.io$/i.test(location.hostname)
+        ? '/' + (seg[1] || '') + '/'
+        : './';
+      location.replace(root);
+    })();
+  </script>
 </head>
 <body>
   <p>正在返回手册首页… 若未自动跳转，请点击 <a href="./">madong-forge 开发手册</a>。</p>

@@ -28,6 +28,15 @@
   ```
 - 站点运行时（Docsify）由 `assets/libs/` 共享，请勿在手册内放置。
 
+## GitHub Pages 部署
+
+仓库根即发布根，含 `.nojekyll` 与 `.github/workflows/pages.yml`，无需构建。任选一种方式启用：
+
+- `Settings → Pages → Source: Deploy from a branch → main / (root)`
+- 或 `Settings → Pages → Source: GitHub Actions`（推送 `main` 触发工作流）
+
+发布地址：`https://madong-code.github.io/madong-forge-manual/`。详见 [使用文档](使用文档.md) 第 5.3 节。
+
 ## 本地预览
 
 ```bash

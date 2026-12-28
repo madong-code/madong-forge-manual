@@ -10,7 +10,7 @@ backend/apps/commands/
 ├── registry/registry.go   # 共享注册表：cliCommands + targets（两类均按首次注册优先）
 ├── internal/cmdutil/      # 分组共享小工具
 ├── config/menu.go         # 菜单迁移命令与 target
-├── install/template_download.go  # 共用契约前端下载命令 madong-download:template
+├── install/template_download.go  # 共用契约前端下载命令（配置见 config/install.json）
 ├── make/make.go           # 脚手架命令
 ├── metadata/collect.go    # 权限码采集命令与 target
 ├── maintenance/maintenance.go  # JWT 密钥、语言包检查、缓存清理

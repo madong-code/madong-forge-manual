@@ -4493,6 +4493,7 @@
 
 
     name: '',                    // 品牌已在顶栏 #docs-brand 展示，避免侧栏重复标题
+    basePath: BASE ? BASE + '/' : '/',  // GitHub Pages 子路径部署（/<repo>/）时从仓库根加载 .md 与导航
 
 
 

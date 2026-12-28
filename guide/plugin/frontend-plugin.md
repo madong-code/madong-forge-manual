@@ -1,0 +1,90 @@
+# 7.6 前端模板与资源
+
+插件的前端资源分为两类：**可落盘的前端源码模板**（`resource/template/{admin,web}`，仅源模式部署）与 **静态图标资源**（`public/`，随插件包发布）。`backend/core/plugin/templates.go` 与 `backend/core/plugin/deps.go` 负责模板复制、隔离、清理以及 npm 依赖声明合并。
+
+## 源模式与二进制模式
+
+模式由 `backend/core/plugin/mode.go` 的 `Paths.Mode()` 决定：
+
+| 模式 | 判定条件 | 模板行为 |
+| --- | --- | --- |
+| `source` | `config.Get().Plugin.Mode == "source"`；或 `auto` 且 `template/admin`、`template/web` 均与 `backend/` 同级存在 | 部署 `resource/template/{admin,web}` 到前端工程，合并 npm 声明 |
+| `binary` | `config.Get().Plugin.Mode == "binary"`；或 `auto` 且缺少同级 `template/` 工程 | 跳过模板落盘与 npm 合并，页面已烘焙进 `public/admin` |
+| `auto` | `backend/config/app.json` 中 `plugin.mode` 默认值 | 按上述条件自动选择 |
+
+`Paths.IsBinary()` 被 `CheckInstall`、`CopyTemplates`、`DeleteTemplates`、`mergeDependencies` 与 `removeDependencies` 共同调用。
+
+## 模板落盘（CopyTemplates）
+
+`CopyTemplates(p, key)` 按两个端点规划：
+
+| endpoint | 源目录 | 目标目录 |
+| --- | --- | --- |
+| `admin` | `plugin/{key}/resource/template/admin` | `template/admin/src/plugin/{key}` |
+| `web` | `plugin/{key}/resource/template/web` | `template/web/app/plugin/{key}` |
+
+目标目录由 `backend/config/app.json` 的 `plugin.admin_template` 与 `plugin.web_template` 决定（经 `Paths.AdminTemplateDir` / `Paths.WebTemplateDir` 解析）。
+
+执行步骤：
+
+1. 源目录不存在则跳过该端点；二进制模式直接返回空结果。
+2. 目标目录已存在时调用 `quarantine(p, target, endpoint, key)`：重命名为 `storage/plugin/trash/{key}_{endpoint}_{YYYYMMDD-HHMMSS}`，跨设备失败时回退为「复制后删除」；`renameDir` 针对 Windows 文件句柄占用重试 4 次，每次间隔 250ms。
+3. `copyDir` 递归复制源文件；随后比较源与目标普通文件数，若 `targetCount < sourceCount` 则置 `TemplateResult.Pending = true`。
+4. `Install` 汇总所有 `Pending`，写入 `installed.json` 的 `templates_pending`；下次安装时以进度 2「检测到上次安装模板未完全落盘，重新部署模板」触发自愈。
+
+`DeleteTemplates(p, key)` 在卸载时直接删除两个目标目录（不存在则忽略）；二进制模式直接返回 `nil`。
+
+> 提示：PHP 原版模板部署中的开发服务器重启与 watch 暂停信号属于前端进程职责，Go 后端未实现；`quarantine` 采用「重命名隔离、永不直接删除」，便于安装失败时手工恢复。
+
+## 配置来源与覆盖
+
+`backend/config/app.json` 默认配置：
+
+```json
+{
+  "plugin": {
+    "mode": "auto",
+    "root": "plugin",
+    "runtime": "storage/plugin",
+    "admin_template": "template/admin/src/plugin",
+    "web_template": "template/web/app/plugin"
+  }
+}
+```
+
+`backend/config/config.go` 的加载优先级为：内嵌 `config/*.json` → `backend/config.local.json` → `MADONG_*` 环境变量（如 `MADONG_PLUGIN_MODE`、`MADONG_PLUGIN_ADMIN_TEMPLATE`）。`ProjectPath` 在非二进制模式下把相对路径锚定到包含 `template/` 的工作区根目录；二进制模式下锚定在 `backend/` 内，避免路径逃逸。
+
+## 依赖声明合并（deps.go）
+
+> 注意：`MergeNpm` 与 `ComposerStatuses` **只合并声明，不执行任何下载或包管理器子进程**；新增包状态为 `pending`（等待手动安装），与 PHP `shouldAutoInstall=false` 路径一致。
+
+`MergeNpm(p, manifest, endpoint, targetJSON)` 合并 `manifest.NpmRequire[endpoint]` 与 `manifest.NpmRequire.Common` 到 `template/{admin,web}/package.json` 的 `dependencies`：
+
+| 场景 | 行为 | 状态 |
+| --- | --- | --- |
+| 目标不存在该包 | 写入声明并记录新增 | `pending` |
+| 版本与现有相同 | 保留现有 | `installed`，`Error="已存在，无需安装"` |
+| 版本冲突 | 默认跳过，保留目标版本 | `existing`，`Error` 记录「版本冲突已跳过: 现有 X, 插件要求 Y」 |
+
+`RemoveNpm` 在卸载时优先取 `installed.AddedDependencies[endpoint]`；为空时回退到清单自身声明。逐个包检查 `Registry.IsUsedByOthers`，仅删除无其他插件占用的包，并保留 `dependencies` 与 `devDependencies` 两段中的其余项。
+
+`ComposerStatuses` 因 Go 后端没有 composer 清单，把所有 `require.composer` 声明统一记为 `pending`。
+
+## 共用前端模板与示例资源
+
+`template/admin`、`template/web` 是与 `backend/` 同级的共用前端工程（不在本手册范围内），插件模板落盘就是把包内文件复制到这些工程的插件目录。`backend/scripts/build-binary.sh` 在构建自包含发布二进制时，会读取 `bootstrap/plugin_imports.go` 中 `MarkBaked` 的插件 key，把 `backend/plugin/{key}/resource/template/admin` 复制到 `template/admin/src/plugin/{key}`，再执行 `pnpm --dir template/admin build`，产出 `backend/public/admin`。
+
+示例插件 `backend/plugin/madong_demo/` 的实际资源：
+
+```text
+public/icon.png
+public/cover.png
+resource/template/admin/api/madong_demo.ts
+resource/template/admin/views/madong_demo/index.vue
+```
+
+菜单 `backend/plugin/madong_demo/resource/data/menu/admin.json` 中 `component` 为 `/madong_demo/views/madong_demo/index`，与落盘后的视图路径对应。
+
+## 与安装流程的衔接
+
+模板落盘位于 `Install` 进度 68，依赖声明合并位于进度 80；`CheckInstall` 第 1、2 类检查会提前验证前端工程目录与可写性（源模式）或 `public/admin` 与 `IsBaked`（二进制模式）。详见 [7.3 安装与卸载生命周期](lifecycle.md) 与 [7.5 插件数据库与菜单](database.md)。

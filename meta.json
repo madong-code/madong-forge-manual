@@ -1,0 +1,12 @@
+{
+  "id": "manual",
+  "name": "后端开发手册",
+  "type": "app",
+  "desc": "Madong Admin Go 后端开发手册（单册独立文档，覆盖介绍、入门、安装、基础/高级功能、MCP 现状、插件、二开、Skills、部署、FAQ、更新日志；template/* 为共用前端模板）。",
+  "version": "v5.x",
+  "status": "active",
+  "path": "./",
+  "entry": "./",
+  "access": "public",
+  "tags": ["Go", "Backend", "Docsify"]
+}

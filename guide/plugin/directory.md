@@ -16,8 +16,7 @@ backend/plugin/{key}/
 ├── resource/
 │   ├── database/
 │   │   ├── migrations/
-│   │   │   ├── 0000_01_01_000000_create_demo_notes.up.sql
-│   │   │   └── 0000_01_01_000000_create_demo_notes.down.sql
+│   │   │   └── 0000_01_01_000000_create_demo_notes.go
 │   │   └── seeders/
 │   │       └── demo_notes.json
 │   ├── data/

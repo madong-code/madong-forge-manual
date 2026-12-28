@@ -1,30 +1,31 @@
 # 7.5 插件数据库与菜单
 
-插件的数据侧由 `backend/core/plugin/` 中的 `migrations.go`、`menus.go`、`installed.go` 与 `registry.go` 共同管理：版本化 SQL 迁移与 JSON 种子负责表与业务数据，`resource/data/menu/admin.json` 负责后台菜单注入，`installed.json` 与 `dependency-usage.json` 负责安装与依赖状态。
+插件的数据侧由 `backend/core/plugin/` 中的 `extensions.go`、`migrations.go`、`menus.go`、`installed.go` 与 `registry.go` 共同管理：Go 版版本化迁移与 JSON 种子负责表与业务数据，`resource/data/menu/admin.json` 负责后台菜单注入，`installed.json` 与 `dependency-usage.json` 负责安装与依赖状态。
 
 ## 迁移与种子（core/plugin/migrations.go）
 
-插件数据库位于 `backend/plugin/{key}/resource/database/`：
+插件数据库位于 `backend/plugin/{key}/resource/database/`，与框架 `database/migrations` 一致，优先使用 Go 迁移文件：
 
 ```text
 resource/database/
 ├── migrations/
-│   ├── 0000_01_01_000000_create_demo_notes.up.sql
-│   └── 0000_01_01_000000_create_demo_notes.down.sql
+│   └── 0000_01_01_000000_create_demo_notes.go
 └── seeders/
     └── demo_notes.json
 ```
 
+编译期注册的 Go 迁移通过 `core/plugin.RegisterMigrations` 加入 `Extensions.Migrations`，由插件 `register.go` blank import 触发；运行时动态安装的插件也可继续使用 `*.up.sql` / `*.down.sql` 声明式文件（同名时 Go 迁移优先）。一次性 `install.sql` / `uninstall.sql` 不再支持。
+
 `RunMigrations(ctx, p, key)` 返回 `(applied int, err error)`：
 
-1. `sortedSQLFiles(dir, ".up.sql")` 与 `sortedJSONFiles(seedDir)` 按文件名排序；两者均为空时返回 `(0, nil)`。插件不使用一次性 `install.sql` / `uninstall.sql`，建表与变更一律通过追加版本化迁移完成。
-2. 每个 `*.up.sql` 去掉 `.up.sql` 后缀得到 `base`，以 `db.Migration{Name: "plugin:" + key + ":" + base}` 注册，经 `splitSQL` 拆分后逐条 `db.Unprepared(ctx, statement)` 执行。
-3. 迁移记录写入框架 `migrations` 表，`name` 命名空间为 `plugin:<key>:<name>`；正常运行使用 `db.Migrator{DB: conn, Migrations: migrations}.Migrate(ctx)`，事务绑定连接下使用 `runPluginMigrations` 镜像记录语义（用于 feature 测试）。
+1. `collectMigrations` 合并 `MigrationsFor(key)`（`Name` 升序）与 `sortedSQLFiles(dir, ".up.sql")`，按迁移基名构造 `db.Migration{Name: "plugin:" + key + ":" + base}`；两者均为空时返回 `(0, nil)`。
+2. Go 迁移的 `Up` 使用 `go.laravel.com/schema` 的 `schema.Create` / `schema.Alter`（与 `backend/database/migrations/*.go` 同类写法）；SQL 文件经 `splitSQL` 拆分后逐条 `db.Unprepared(ctx, statement)` 执行。
+3. 迁移记录写入框架 `migrations` 表，`migration` 命名空间为 `plugin:<key>:<name>`；正常运行使用 `db.Migrator{DB: conn, Migrations: migrations}.Migrate(ctx)`，事务绑定连接下使用 `runPluginMigrations` 镜像记录语义（用于 feature 测试）。
 4. 随后调用 `RunSeeders(ctx, p, key)`：每个 `*.json` 以文件名（去 `.json`）作为表名，内容为行对象数组；带 `id` 的行若已存在则跳过，保证重复安装幂等。
 
-`RollbackMigrations(ctx, p, key)` 在卸载且 `manifest.Uninstall.DropTables == true` 时执行：按 `migration LIKE 'plugin:<key>:%' ORDER BY id DESC` 查询记录，读取同名 `*.down.sql` 逆序回滚并删除 `migrations` 记录。缺少回滚脚本会报错。
+`RollbackMigrations(ctx, p, key)` 在卸载且 `manifest.Uninstall.DropTables == true` 时执行：按 `migration LIKE 'plugin:<key>:%' ORDER BY id DESC` 查询记录，优先调用 Go 迁移的 `Down`，否则读取同名 `*.down.sql` 逆序回滚，并删除 `migrations` 记录。缺少回滚实现会报错。
 
-> 提示：示例插件 `backend/plugin/madong_demo/resource/database/migrations/0000_01_01_000000_create_demo_notes.up.sql` 使用 `CREATE TABLE IF NOT EXISTS demo_notes`，`down.sql` 为 `DROP TABLE IF EXISTS demo_notes;`；种子 `demo_notes.json` 写入一条 `id=1` 的示例便签。
+> 提示：示例插件 `backend/plugin/madong_demo/resource/database/migrations/0000_01_01_000000_create_demo_notes.go` 用 `schema.Create` 建 `demo_notes`（`id` 雪花 BIGINT、`title` VARCHAR(128)、`content` TEXT、`status` TINYINT、`created_at`/`updated_at` INT），`Down` 调用 `schema.DropIfExists`；种子 `demo_notes.json` 写入一条 `id=1` 的示例便签。
 
 ## 菜单注入（core/plugin/menus.go）
 

@@ -57,8 +57,8 @@ backend/database/migrations/
 
 插件数据库位于 `backend/plugin/{key}/resource/database/`，与框架迁移分离：
 
-- `migrations/*.up.sql` 经 `db.Migrator` 应用，记录命名空间为 `plugin:<key>:<name>`；
-- `migrations/*.down.sql` 供卸载回滚（`manifest.Uninstall.DropTables == true` 时执行）；
+- 编译期 Go 迁移（`resource/database/migrations/*.go`，经 `core/plugin.RegisterMigrations` 注册）或动态安装包的 `migrations/*.up.sql` 经 `db.Migrator` 应用，记录命名空间为 `plugin:<key>:<name>`；
+- Go 迁移的 `Down` 或 `migrations/*.down.sql` 供卸载回滚（`manifest.Uninstall.DropTables == true` 时执行）；
 - `seeders/*.json` 按文件名作为表名，带 `id` 的行已存在则跳过。
 
 插件升级由 `backend/core/plugin/upgrade.go` 的 `Upgrade` 执行，要求插件已安装且 `manifest.Version != installed.Version`：

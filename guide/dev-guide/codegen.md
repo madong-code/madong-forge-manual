@@ -35,7 +35,7 @@ laravel make:job ProcessPodcast
 
 ## 插件导入生成器
 
-`backend/scripts/gen_plugin_imports.sh` 扫描 `backend/plugin/` 独立 Go 子模块，自动发现同时含 `config/plugin.json` 与 `register.go` 的插件，生成 `backend/bootstrap/plugin_imports.go`：
+`backend/scripts/gen_plugin_imports.sh` 扫描 `backend/plugin/` 独立 Go 子模块，自动发现同时含 `config/info.json`（兼容 `config/plugin.json`） 与 `register.go` 的插件，生成 `backend/bootstrap/plugin_imports.go`：
 
 ```bash
 bash scripts/gen_plugin_imports.sh          # 重新生成
@@ -47,7 +47,7 @@ bash scripts/gen_plugin_imports.sh --check  # 校验是否过期（质量门禁�
 ## 菜单与其他生成入口
 
 - 菜单种子同步不是代码生成，而是数据迁移：`laravel madong:migrate-admin-menu --sync` / `--full` 与 `laravel madong:migrate-web-menu --sync` / `--full`（`backend/apps/commands/config/menu.go`）。
-- 插件开发 CRUD 脚手架位于 `backend/apps/admin/handlers/plugin/develop.go` 的 `DevelopStore` / `scaffoldPackage`，生成 `config/plugin.json` 等声明式包结构。
+- 插件开发 CRUD 脚手架位于 `backend/apps/admin/handlers/plugin/develop.go` 的 `DevelopStore` / `scaffoldPackage`，生成 `config/info.json`（兼容 `config/plugin.json`） 等声明式包结构。
 - `backend/apps/admin/dispatch.go` 与 `backend/core/foundation/enums/catalog.go` 均标注 `DO NOT EDIT`，由生成脚本维护，需要调整时应修改生成规则并重新生成，不要直接改生成结果。
 - 发布构建：`backend/scripts/build-binary.sh` 先执行 `gen_plugin_imports.sh`，再复制插件包内前端资源到共用契约前端 `template/admin/src/plugin/{key}` 并构建 `backend/public/admin`。
 

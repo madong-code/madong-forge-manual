@@ -18,7 +18,7 @@
 
 ## 示例插件 madong_demo
 
-`backend/plugin/madong_demo/config/plugin.json` 定义了插件清单：
+`backend/plugin/madong_demo/config/info.json` 定义了插件清单：
 
 ```json
 {

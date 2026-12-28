@@ -1,6 +1,6 @@
 # 7.2 插件目录结构
 
-插件包位于 `backend/plugin/{key}/`，由 `core/plugin/paths.go` 统一解析路径。新布局优先；同时兼容根目录 `plugin.json`、`menu/admin.json` 等扁平路径。数据库结构统一采用 `resource/database/` 下的版本化迁移与 JSON 种子，不使用 `install.sql`。
+插件包位于 `backend/plugin/{key}/`，由 `core/plugin/paths.go` 统一解析路径。清单优先 `config/info.json`（对齐 PHP `config/info.php`）；同时兼容 `config/plugin.json` 与根目录 `plugin.json`、`menu/admin.json` 等扁平路径。数据库结构统一采用 `resource/database/` 下的版本化迁移与 JSON 种子，不使用 `install.sql`。
 
 ## 完整目录树
 
@@ -12,7 +12,7 @@ backend/plugin/{key}/
 ├── register.go                                 # 编译期扩展注册入口（init()）
 ├── install.go                                  # 安装/卸载钩子（可选，对齐 PHP Install.php）
 ├── config/
-│   ├── plugin.json                             # 插件清单（Manifest）
+│   ├── info.json                               # 插件清单（Manifest，对齐 PHP config/info.php）
 │   └── installed.json                          # 安装标记（不打包进发布包）
 ├── resource/
 │   ├── database/
@@ -55,7 +55,7 @@ backend/plugin/{key}/
 | `PluginDir(key)` | `plugin/{key}` |
 | `InternalDir(key)` | `plugin/{key}/internal` |
 | `ConfigDir(key)` | `plugin/{key}/config` |
-| `ManifestPath(key)` | `config/plugin.json`（优先），否则根目录 `plugin.json` |
+| `ManifestPath(key)` | `config/info.json`（优先），回退 `config/plugin.json` 或根目录 `plugin.json` |
 | `InstalledPath(key)` | `config/installed.json`（优先），否则根目录 `installed.json` |
 | `ResourceDir(key)` | `plugin/{key}/resource` |
 | `DataDir(key)` | `plugin/{key}/resource/data` |
@@ -74,7 +74,7 @@ backend/plugin/{key}/
 
 `EnsureDirs()` 负责创建 `storage/plugin` 及其 `trash`、`backup`、`temp` 子目录。
 
-## 清单字段（config/plugin.json）
+## 清单字段（config/info.json）
 
 `core/plugin/manifest.go` 的 `Manifest` 结构体定义：
 

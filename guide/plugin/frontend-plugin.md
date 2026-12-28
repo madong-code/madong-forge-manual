@@ -25,7 +25,7 @@
 
 目标目录由 `backend/config/app.json` 的 `plugin.admin_template` 与 `plugin.web_template` 决定（经 `Paths.AdminTemplateDir` / `Paths.WebTemplateDir` 解析）。
 
-插件可在 `config/plugin.json` 中声明独立模板默认位置（对齐 PHP `config/info.php` 覆盖 `core/business/config/plugin.php`）：
+插件可在 `config/info.json` 中声明独立模板默认位置（对齐 PHP `config/info.php` 覆盖 `core/business/config/plugin.php`）：
 
 ```json
 {

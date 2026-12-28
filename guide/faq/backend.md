@@ -98,7 +98,7 @@ go run . cache:clear
 
 **原因**：`backend/core/plugin/extensions.go` 的注释明确说明采用 gfast boot/register + mounter 编译期注册模式，因为「Windows cannot dlopen Go plugins」。插件注册流程为：
 
-1. `backend/scripts/gen_plugin_imports.sh` 扫描 `plugin/` Go 子模块，找出同时含 `config/plugin.json` 与 `register.go` 的包。
+1. `backend/scripts/gen_plugin_imports.sh` 扫描 `plugin/` Go 子模块，找出同时含 `config/info.json`（兼容 `config/plugin.json`） 与 `register.go` 的包。
 2. 生成 `backend/bootstrap/plugin_imports.go`，对每个插件写入 `_ "madong/plugin/<key>"` 空导入，并在 `init()` 中调用 `coreplugin.MarkBaked(...)`。
 3. `backend/bootstrap/app.go` 的 `Options()` 调用 `ApplyPluginExtensions()`，把 `plugin.Collected()` 中的枚举、翻译与命令挂载到应用；插件路由由 `apps/admin` 挂载在 catch-all 之前。
 

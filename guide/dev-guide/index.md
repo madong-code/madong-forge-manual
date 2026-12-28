@@ -31,7 +31,7 @@ bash scripts/dev.sh
 
 执行顺序：
 
-1. 生成 `backend/bootstrap/plugin_imports.go`（自动发现带 `config/plugin.json` 与 `register.go` 的插件包）；
+1. 生成 `backend/bootstrap/plugin_imports.go`（自动发现带 `config/info.json` 与 `register.go` 的插件包）；
 2. 检查 `air` 是否可用，缺失时提示 `go install github.com/air-verse/air@latest`；
 3. 以 `air -c .air.toml` 启动热重载。
 

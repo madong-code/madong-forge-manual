@@ -63,7 +63,7 @@ bash scripts/cli.sh madong-download:template --admin --repo=file:///path/to/loca
 
 ### 下载配置（根目录 `config/`）
 
-命令内不硬编码仓库与镜像，默认配置来自 `backend/config/install.json`（对应 PHP `config/install.php` 的 `download` 段），由 `backend/config/config.go` 随 `app.json` 一起内嵌加载：
+命令内不硬编码仓库与镜像，默认配置来自 `backend/config/install.json` 的 `install.download` 段，由 `backend/config/config.go` 随 `app.json` 一起内嵌加载：
 
 ```json
 {

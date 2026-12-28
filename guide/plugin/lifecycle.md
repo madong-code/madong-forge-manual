@@ -13,7 +13,7 @@
 | 5 | 检查本地模块 | 检查 `p.Exists(key)` |
 | 10 | 本地模块存在 / 本地模块不存在，开始远程下载 | `remote` 模式调用 `downloadRemote` |
 | 35 | 安装检查 | 调用 `CheckInstall`，`OverallStatus != "success"` 则发送 error 并中止 |
-| 50 | 执行迁移与种子 | `RunMigrations`；若无受管迁移则回退 `RunInstallSQL` |
+| 50 | 执行迁移与种子 | `RunMigrations`（版本化 `*.up.sql` + `*.json` 种子） |
 | 60 | 安装菜单 | `InsertPluginMenus` |
 | 68 | 模板落盘 | `CopyTemplates`，统计 `Pending` 标记 |
 | 80 | 合并插件依赖 | `mergeDependencies` → `MergeNpm` / 依赖状态汇总 / `Registry.Register` |
@@ -30,7 +30,7 @@
 | 进度 | 消息 | 动作 |
 | --- | --- | --- |
 | 10 | 插件卸载开始 | `LoadManifest` |
-| 30 | 回滚迁移 | 仅当 `manifest.Uninstall.DropTables == true`：`RollbackMigrations` + `RunUninstallSQL` |
+| 30 | 回滚迁移 | 仅当 `manifest.Uninstall.DropTables == true`：`RollbackMigrations`（按 `*.down.sql` 逆序回滚） |
 | 40 | 卸载菜单 | `ClearPluginMenus` 硬删除 `source='plugin:{key}'` |
 | 55 | 清理前端资源 | `DeleteTemplates` |
 | 65 | 移除依赖声明 | `removeDependencies` → `RemoveNpm` + `Registry.Release` |
@@ -78,7 +78,7 @@
 | 进度 | 消息 | 动作 |
 | --- | --- | --- |
 | 10 | 备份当前安装状态 | 将 `installed.json` 原样复制到 `storage/plugin/backup/{key}-{installed.Version}.json` |
-| 40 | 执行升级迁移与种子 | `RunMigrations`（或回退 `RunInstallSQL`） |
+| 40 | 执行升级迁移与种子 | `RunMigrations`（仅应用新增的 `*.up.sql` 与种子） |
 | 60 | 刷新菜单与权限 | `ClearPluginMenus` + `InsertPluginMenus` |
 | 75 | 更新插件前端资源 | `CopyTemplates` |
 | 85 | 合并插件依赖 | `mergeDependencies` + `marker.Save` + `upsertSysPlugin` |

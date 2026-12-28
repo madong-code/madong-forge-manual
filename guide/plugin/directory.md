@@ -1,6 +1,6 @@
 # 7.2 插件目录结构
 
-插件包位于 `backend/plugin/{key}/`，由 `core/plugin/paths.go` 统一解析路径。新布局优先；同时兼容根目录 `plugin.json`、`install.sql`、`menu/admin.json` 等扁平路径。
+插件包位于 `backend/plugin/{key}/`，由 `core/plugin/paths.go` 统一解析路径。新布局优先；同时兼容根目录 `plugin.json`、`menu/admin.json` 等扁平路径。数据库结构统一采用 `resource/database/` 下的版本化迁移与 JSON 种子，不使用 `install.sql`。
 
 ## 完整目录树
 

@@ -15,9 +15,9 @@ resource/database/
     └── demo_notes.json
 ```
 
-`RunMigrations(ctx, p, key)` 返回 `(applied int, managed bool, err error)`：
+`RunMigrations(ctx, p, key)` 返回 `(applied int, err error)`：
 
-1. `sortedSQLFiles(dir, ".up.sql")` 与 `sortedJSONFiles(seedDir)` 按文件名排序；两者均为空时返回 `(0, false, nil)`，安装流程据此回退到 `RunInstallSQL`（`resource/database/install.sql` 等遗留路径）。
+1. `sortedSQLFiles(dir, ".up.sql")` 与 `sortedJSONFiles(seedDir)` 按文件名排序；两者均为空时返回 `(0, nil)`。插件不使用一次性 `install.sql` / `uninstall.sql`，建表与变更一律通过追加版本化迁移完成。
 2. 每个 `*.up.sql` 去掉 `.up.sql` 后缀得到 `base`，以 `db.Migration{Name: "plugin:" + key + ":" + base}` 注册，经 `splitSQL` 拆分后逐条 `db.Unprepared(ctx, statement)` 执行。
 3. 迁移记录写入框架 `migrations` 表，`name` 命名空间为 `plugin:<key>:<name>`；正常运行使用 `db.Migrator{DB: conn, Migrations: migrations}.Migrate(ctx)`，事务绑定连接下使用 `runPluginMigrations` 镜像记录语义（用于 feature 测试）。
 4. 随后调用 `RunSeeders(ctx, p, key)`：每个 `*.json` 以文件名（去 `.json`）作为表名，内容为行对象数组；带 `id` 的行若已存在则跳过，保证重复安装幂等。

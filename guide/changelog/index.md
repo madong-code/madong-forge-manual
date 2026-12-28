@@ -12,7 +12,7 @@
 | --- | --- | --- |
 | Go module | `madong` | `backend/go.mod` 第一行 |
 | Go 版本 | `go 1.27` | `backend/go.mod`、`backend/go.work`、`backend/plugin/go.mod` |
-| 框架依赖 | `go.laravel.com v0.3.0` | `backend/go.mod`、`backend/plugin/go.mod` |
+| 框架依赖 | `go.laravel.com v0.7.0` | `backend/go.mod`、`backend/plugin/go.mod` |
 | MCP SDK | `github.com/modelcontextprotocol/go-sdk v1.9.1` | `backend/go.mod` |
 | Go 工作区 | `use ( . ./plugin )`（主模块与插件子模块） | `backend/go.work` |
 | 本地替换 | `replace madong/plugin => ./plugin`（根）、`replace madong => ..`（plugin 子模块） | `backend/go.mod`、`backend/plugin/go.mod` |

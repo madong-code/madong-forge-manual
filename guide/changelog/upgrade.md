@@ -106,7 +106,7 @@ go run . madong:migrate-web-menu --full
 
 1. 校验 `plugin/<key>` 的 manifest 与已安装标记；版本相同则提示「插件已是最新版本」。
 2. **备份当前安装状态**：把安装标记写入 `storage/plugin/backup/<key>-<installed.Version>.json`。
-3. 执行插件待运行迁移与种子（`RunMigrations` / `RunInstallSQL`）。
+3. 执行插件待运行迁移与种子（`RunMigrations`，仅运行未记录在 `migrations` 表中的新增迁移）。
 4. 刷新菜单与权限（`ClearPluginMenus` → `InsertPluginMenus`）。
 5. 更新插件前端资源（`CopyTemplates`）、合并插件依赖、更新安装标记并同步 `sys_plugin`。
 

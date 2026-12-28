@@ -116,7 +116,7 @@ require (
 	github.com/google/uuid v1.6.0
 	github.com/modelcontextprotocol/go-sdk v1.9.1
 	github.com/mojocn/base64Captcha v1.3.8
-	go.laravel.com v0.3.0
+	go.laravel.com v0.7.0
 	golang.org/x/crypto v0.59.0
 	madong/plugin v0.0.0
 )

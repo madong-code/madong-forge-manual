@@ -64,7 +64,7 @@ backend/database/migrations/
 插件升级由 `backend/core/plugin/upgrade.go` 的 `Upgrade` 执行，要求插件已安装且 `manifest.Version != installed.Version`：
 
 1. 进度 10：把当前 `config/installed.json` 备份到 `backend/storage/plugin/backup/{key}-{installed.Version}.json`；
-2. 进度 40：`RunMigrations`（或遗留 `RunInstallSQL`）执行新增迁移与种子；
+2. 进度 40：`RunMigrations` 仅执行新增版本化迁移与种子；
 3. 进度 60：`ClearPluginMenus` + `InsertPluginMenus` 刷新菜单与权限码；
 4. 进度 75：`CopyTemplates` 更新插件前端资源（二进制模式跳过）；
 5. 进度 85：`mergeDependencies` 合并依赖声明、保存新 `installed.json`、`upsertSysPlugin` 刷新 `sys_plugin`；

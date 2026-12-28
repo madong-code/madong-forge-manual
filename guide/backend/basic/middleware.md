@@ -10,11 +10,15 @@
 // backend/apps/shared/middleware/middleware.go
 func Register(m *laravel.Middleware, cfg *config.Config) {
 	m.Global = append(m.Global, Lang{})
+	// MCP 客户端使用 API Key 或 Bearer JWT，豁免 CSRF 校验
+	m.Replace(middleware.ValidateCSRFToken{
+		Except: []string{strings.Trim(appconfig.Get().MCP.Endpoint, "/")},
+	})
 	m.Replace(middleware.HandleCORS{
-		Paths:            []string{"adminapi/*", "upload/*", "install/*", "mcp/*"},
+		Paths:            []string{"adminapi/*", "upload/*", "install/*", "mcp", "mcp/*"},
 		AllowedOrigins:   []string{"*"},
 		AllowedMethods:   []string{"GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"},
-		AllowedHeaders:   []string{"Authorization", "Content-Type", "Accept-Language", "X-Tenant-Id", "X-Requested-With"},
+		AllowedHeaders:   []string{"Authorization", "Content-Type", "Accept-Language", "X-Tenant-Id", "X-Requested-With", "X-Mcp-Api-Key"},
 		ExposedHeaders:   []string{"Authorization"},
 		AllowCredentials: false,
 		MaxAge:           time.Hour,
@@ -24,11 +28,12 @@ func Register(m *laravel.Middleware, cfg *config.Config) {
 
 | 项 | 配置 |
 | --- | --- |
-| CORS 路径 | `adminapi/*`、`upload/*`、`install/*`、`mcp/*` |
+| CORS 路径 | `adminapi/*`、`upload/*`、`install/*`、`mcp`、`mcp/*` |
 | 允许来源 | `*`；`AllowCredentials: false` |
 | 允许方法 | `GET`、`POST`、`PUT`、`PATCH`、`DELETE`、`OPTIONS` |
-| 允许请求头 | `Authorization`、`Content-Type`、`Accept-Language`、`X-Tenant-Id`、`X-Requested-With` |
+| 允许请求头 | `Authorization`、`Content-Type`、`Accept-Language`、`X-Tenant-Id`、`X-Requested-With`、`X-Mcp-Api-Key` |
 | 暴露响应头 | `Authorization`；`MaxAge: 1h` |
+| CSRF 豁免 | 按 `mcp.endpoint` 动态排除 `/mcp`，详见 [6.2 配置与鉴权](../mcp/configuration.md) |
 
 `backend/apps/admin/web.go` 另提供 `route.Options("{path...}", corsPreflight)`，保证全局 CORS 列表之外的 OPTIONS 预检不落入 404 兜底。
 

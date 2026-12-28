@@ -13,6 +13,7 @@
 | Go module | `madong` | `backend/go.mod` 第一行 |
 | Go 版本 | `go 1.27` | `backend/go.mod`、`backend/go.work`、`backend/plugin/go.mod` |
 | 框架依赖 | `go.laravel.com v0.3.0` | `backend/go.mod`、`backend/plugin/go.mod` |
+| MCP SDK | `github.com/modelcontextprotocol/go-sdk v1.9.1` | `backend/go.mod` |
 | Go 工作区 | `use ( . ./plugin )`（主模块与插件子模块） | `backend/go.work` |
 | 本地替换 | `replace madong/plugin => ./plugin`（根）、`replace madong => ..`（plugin 子模块） | `backend/go.mod`、`backend/plugin/go.mod` |
 | 前端契约 | 共用契约前端 `template/admin` 的 315 个 `/adminapi` 接口条目 | `backend/AGENTS.md`、`backend/tests/fixtures/golden/route_contract.json`（315 条） |
@@ -24,7 +25,7 @@
 | 插件模式 | `auto` / `source` / `binary`，编译期注册 | `backend/core/plugin/mode.go`、`backend/core/plugin/extensions.go`、`backend/bootstrap/plugin_imports.go` |
 | 官方容器文件 | 未提供 Dockerfile / docker-compose.yml | 仓库文件清单，详见 [10.6 Docker 部署说明](../deploy/docker.md) |
 | 队列/事件 | `jobs.All`、`listeners.All` 为空切片，仅预留 | `backend/apps/admin/jobs/jobs.go`、`backend/apps/admin/listeners/listeners.go` |
-| MCP 端点 | 未实现（仅 CORS 白名单含 `mcp/*`） | `backend/apps/shared/middleware/middleware.go`，详见 [11.2 后端问题](../faq/backend.md) |
+| MCP 扩展 | `core/mcp` 协议内核 + `apps/admin/mcp` 6 个内置工具 + 插件注册 + HTTP/STDIO | `backend/core/mcp/`、`backend/apps/admin/mcp/`、`backend/config/mcp.json`，详见 [6.1 MCP 工具现状](../backend/mcp/index.md) |
 
 > 提示：315 指的是接口契约快照 `backend/tests/fixtures/golden/route_contract.json` 中的条目数；`go run . route:list --json` 输出的是按框架路由表合并后的路由条目，两者统计口径不同。
 
@@ -34,7 +35,6 @@
 
 - 无 `CHANGELOG` 发布日志。
 - 无官方 `Dockerfile`、`docker-compose.yml`（[10.6 Docker 部署说明](../deploy/docker.md) 中的示例需自行维护）。
-- 无 `/mcp/*` 路由实现（[11.2 后端问题](../faq/backend.md)）。
 - 无已注册的队列 job 与事件 listener（[10.5 进程守护与定时任务](../deploy/supervisor.md)）。
 - 无 Inertia/React 前端资源目录；后台前端为共用 `template/admin`，静态产物在 `backend/public/admin`（[10.3 前端静态资源](../deploy/frontend.md)）。
 

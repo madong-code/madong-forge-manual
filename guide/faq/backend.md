@@ -112,13 +112,20 @@ bash scripts/build-binary.sh
 
 > 提示：`backend/scripts/check.sh` 会用 `bash scripts/gen_plugin_imports.sh --check` 校验生成文件是否最新；提交前务必同步。二进制模式下还需把插件 Vue 页面烘焙进 `public/admin`，详见 [10.2 后端部署与二进制构建](../deploy/backend.md)。
 
-## MCP 端点不存在
+## MCP 端点返回 404 或 401
 
-**现象**：请求 `/mcp/*` 或尝试连接所谓 MCP 服务时返回 404。
+**现象**：请求 `POST /mcp` 返回 404（或 401/403），MCP 客户端无法连接。
 
-**原因**：当前仓库**没有实现 MCP 服务端点**。虽然 `backend/apps/shared/middleware/middleware.go` 的 CORS 白名单字符串中包含 `mcp/*`（与 `adminapi/*`、`upload/*`、`install/*` 并列），但 `backend/apps/admin/routes.go`、`backend/apps/api/routes.go`、`backend/apps/install/routes.go` 与 `backend/bootstrap/app.go` 均未注册任何 `/mcp` 路由，`go run . route:list` 的输出中也没有 `/mcp` 条目。
+**原因**：
+- 404：`backend/config/mcp.json` 或 `config.local.json` 中 `mcp.enable=false`，或环境变量 `MADONG_MCP_ENABLE=false`；也可能是 `mcp.endpoint` 改成了其他路径。
+- 401：`mcp.auth.allow_anonymous=false` 且未提供有效的 `X-Mcp-Api-Key` 或 Bearer JWT。
+- 403：请求未走豁免 CSRF 的中间件配置（确认 `backend/apps/shared/middleware/middleware.go` 的 `ValidateCSRFToken.Except` 与当前 `endpoint` 一致）。
 
-**处理**：不要基于 CORS 白名单推断存在 MCP 能力；如需 MCP，应由项目另行设计与实现。相关历史文档标题中若出现 MCP 章节，应以当前源码与 [12.1 版本记录](../changelog/index.md) 的基线说明为准。
+**处理**：确认配置为 `enable=true` 并携带 `X-Mcp-Api-Key: dev-editor-key-local`（本地开发）或管理员 Bearer JWT；详见 [6.2 配置与鉴权](../backend/mcp/configuration.md) 与 [6.1 MCP 工具现状](../backend/mcp/index.md)。
+
+**补充排查**：
+- 客户端显示已连接但 `fetched 0 tools`（如报 `outputSchema.properties.value: Invalid input`）：通常是运行中的 `madong.exe` 早于 `core/mcp` 构建，或工具输出包含未显式声明的 `any` 字段。重新执行 `GOWORK=off go build -o madong.exe .` 并重启服务；自定义工具含 `any` 返回值时按 [6.3 接入与扩展指南](../backend/mcp/roadmap.md) 设置 `ToolSpec.OutputSchema`。
+- 调用 `demo_notes_count` 报 `Table '...demo_notes' doesn't exist`：说明工具注册正常但示例插件未安装到当前数据库，安装 `madong_demo` 后即可返回计数。
 
 ## 队列/事件仅预留
 

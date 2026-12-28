@@ -1,72 +1,139 @@
-# 6.3 接入规划
+# 6.3 接入与扩展指南
 
-本章基于 `backend/` 现有真实能力，提出 madong-forge 中 MCP 服务的可选接入方向与实施顺序，所有内容均标注为「规划中，尚未实现」。
+本节说明如何把 MCP 接入客户端，以及如何在应用或插件中注册新工具；末尾保留后续演进方向。实现基于 `github.com/modelcontextprotocol/go-sdk/mcp`（`backend/go.mod`）。
 
-> 提示：本章全部内容均为**规划中，尚未实现**。Go 后端当前没有 MCP 服务端，以下只是在现有真实能力之上提出的可选接入方向，不代表已存在的 API、端点或工具。
+## 1. 客户端接入
 
-## 现状基线
+### Streamable HTTP
 
-规划必须基于 `backend/` 中已存在的能力，而非臆造接口：
+在 MCP 客户端（Trae、Cursor、Claude Desktop 等）配置：
 
-| 现有能力 | 真实源码位置 | 在 MCP 接入中可承担的角色（规划） |
-| --- | --- | --- |
-| 命令中心白名单 | `backend/apps/commands/registry/registry.go` | 以 `registry.ExecuteTarget` / `RegisteredTargets` 暴露只读、受控的工具执行入口，避免 shell 执行 |
-| JWT 与 RBAC 权限 | `backend/apps/shared/middleware/auth.go` | `JWTAuth` 支持 Bearer Token 与 `?token=`（EventSource 流使用）；`Permission{Codes}` 校验超级管理员或 `sys_role_menu → sys_menu.code` |
-| SSE 事件格式 | `backend/core/foundation/sse/sse.go` | 复用 `progress` / `completed` / `error` / `runtime_error` / `warning` / `heartbeat` 帧格式 |
-| 插件编译期扩展 | `backend/core/plugin/extensions.go`、`backend/bootstrap/plugin.go` | 后续可通过 `RegisterCommands` / `RegisterRoutes` 扩展工具，而非运行时 dlopen |
-| 隐藏菜单与子菜单 code | `backend/database/seeders/data/menu/admin.json` | 5 个 `mcp:*` 子菜单 code 可作为工具级授权依据（需先补齐权限码种子） |
-| CORS 白名单 | `backend/apps/shared/middleware/middleware.go` | 已预留 `mcp/*` 路径匹配 |
+```json
+{
+  "mcpServers": {
+    "madong": {
+      "url": "http://127.0.0.1:8500/mcp",
+      "headers": { "X-Mcp-Api-Key": "dev-editor-key-local" }
+    }
+  }
+}
+```
 
-## 建议方向（规划中，尚未实现）
+也可改用后台管理员的 Bearer JWT（`Authorization: Bearer <access_token>`），此时工具可见性由该管理员的 `mcp:*` 权限码决定。无凭证时仅能调用匿名工具。
 
-### 方向一：复用命令中心白名单做工具执行层
+CodeBuddy IDE 在用户级 `%USERPROFILE%\.codebuddy\mcp.json` 中显式声明 `type`：
 
-`backend/apps/commands/registry/registry.go` 已提供：
+```json
+{
+  "mcpServers": {
+    "madong-project": {
+      "type": "streamableHttp",
+      "url": "http://127.0.0.1:8500/mcp",
+      "headers": { "X-Mcp-Api-Key": "dev-editor-key-local" },
+      "timeout": 60000,
+      "disabled": false
+    }
+  }
+}
+```
 
-- `Entry{Source, CLI, Target, Handler}` 统一注册 CLI 命令与进程内白名单目标；
-- `ExecuteTarget(ctx, target)` 只接受已注册名称或 `command:<identifier> [args...]`，拒绝 shell 字符串；
-- `RegisteredTargets()` 返回允许的目标清单；
-- `RegisterPlugin` 可将编译期插件命令同时注册到 CLI 与进程内目标。
+保存后在「我的 MCP」查看连接状态与工具数量；`madong.exe serve --port 8500` 需使用包含 `core/mcp` 的最新构建。
 
-规划中可把 MCP 工具映射到白名单目标，由 `Handler` 直接调用 `services/` 完成只读查询或受控操作，避免新开一条不受审计的命令执行通道。例如权限码 `mcp:cache:clear` 可关联 `backend/apps/commands/maintenance/maintenance.go` 中已有的 `cache:clear` 目标，该目标会清理 `menu_tree`、`menu_list`、`rule_catalog`、`permissions`、`sys_menu`、`sys_rule`、`sys_dict`、`dict_options` 及按管理员 ID 生成的 `admin_user_<id>`、`perm_codes_<id>` 缓存键。
+### STDIO
 
-> 注意：目前 `backend/database/seeders/data/permissions.json` 尚无 `mcp:*` 条目，若按权限码授权，需要先补全权限码种子并同步菜单/规则缓存。
+```json
+{
+  "mcpServers": {
+    "madong": {
+      "command": "bash",
+      "args": ["scripts/cli.sh", "madong-mcp:serve"],
+      "cwd": "D:/Work/go/backend",
+      "env": { "MADONG_MCP_API_KEY": "dev-editor-key-local" }
+    }
+  }
+}
+```
 
-### 方向二：鉴权与授权复用 JWTAuth / Permission
+二进制部署可将 `command` 改为 `madong.exe`、`args` 改为 `["madong-mcp:serve"]`。CLI 诊断命令：`madong-mcp:list` 列出注册表、`madong-mcp:call <tool> [json-args]` 进程内调用单个工具。
 
-`backend/apps/shared/middleware/auth.go` 中：
+## 2. 在应用中注册工具
 
-- `JWTAuth` 从 `r.BearerToken()` 或 `?token=` 读取令牌，并通过 `services.From(r.Context()).JWT.Verify` 校验，把 claims 写入 `jwt.WithClaims`；
-- `Permission{Codes, Any}` 对超级管理员直接放行，其他用户通过 `svcadmin.PermissionCodes(ctx, adminID)` 校验角色权限码（缓存 5 分钟）。
+工具按「编译期 `init()` 注册 + `core/mcp` 统一消费」模式接入，与 [7.4 后端扩展注册](../../plugin/backend-plugin.md) 的插件扩展一致。示例目录为 `backend/apps/admin/mcp/tools.go`：
 
-规划中可将 5 个 `mcp:*` 权限码与工具一一对应：
+```go
+package mcp
 
-| 预留权限码 | 规划中的工具语义（未实现） | 建议复用的现有能力 |
-| --- | --- | --- |
-| `mcp:cache:clear` | 清理缓存 | `backend/apps/commands/maintenance/maintenance.go` 的 `cache:clear` |
-| `mcp:db:query` | 只读数据库查询（需强制白名单表/参数绑定） | `backend/apps/admin/services/` 中现有查询服务 |
-| `mcp:job:trigger` | 触发受控定时任务 | `backend/apps/commands/schedule.go` 与命令中心白名单 |
-| `mcp:config:read` | 读取配置 | `backend/apps/admin/services/config/config.go` |
-| `mcp:admin:query` | 查询管理员列表 | `backend/apps/admin/services/admin/helpers.go`、`backend/apps/admin/handlers/admin/` |
+import (
+	"context"
+	coremcp "madong/core/mcp"
+)
 
-> 注意：`mcp:db:query` 与 `mcp:job:trigger` 属于高风险能力；若后续实现，必须沿用 `backend/.agents/skills/database-and-models/SKILL.md` 的参数绑定要求，禁止拼接不受信任输入到原始 SQL，并对可查询表与目标执行白名单约束。
+type PingIn struct {
+	Message string `json:"message,omitempty" jsonschema:"要回显的消息"`
+}
+type PingOut struct {
+	Echo string `json:"echo"`
+}
 
-### 方向三：SSE 与事件流复用
+func init() {
+	coremcp.Register[PingIn, PingOut](coremcp.ToolSpec{
+		Name: "ping", Title: "Ping", Description: "回显消息",
+		Permission: "",          // 匿名可访问；"login" 需登录；"mcp:xxx" 校验权限码
+		Source: "app:admin",
+		ReadOnly: true,
+	}, func(ctx context.Context, _ *coremcp.CallToolRequest, in PingIn) (*coremcp.CallToolResult, PingOut, error) {
+		return nil, PingOut{Echo: in.Message}, nil
+	})
+}
+```
 
-`backend/core/foundation/sse/sse.go` 定义了帧格式 `id: ...\nevent: ...\ndata: ...\n\n`，并提供 `Progress`、`Completed`、`Error`、`RuntimeError`、`Warning`、`Heartbeat`、`Retry` 等构造函数。`backend/apps/admin/handlers/plugin/install.go` 中的 `bridge` 与 `stream` 展示了如何把 `sse.Event` 桥接到 `web.EventStream`。
+`coremcp.Register` 内部调用 `mcp.AddTool`，根据 `In`/`Out` 泛型自动推断 JSON Schema、校验入参并序列化结构化结果；业务错误返回 `error` 后由 SDK 打包为 `isError=true` 的工具结果，不会污染 HTTP 状态码。
 
-规划中若采用流式工具调用，可复用 `core/foundation/sse` 的帧结构与 `JWTAuth` 对 `?token=` 的支持，并与 `backend/apps/admin/routes.go` 中 `.Timeout(0)` 的长连接注册方式保持一致。
+若输出结构含 `any` 字段，自动推断会产生布尔 `true` 属性 schema，部分严格 MCP 客户端（如 CodeBuddy IDE）会拒绝整批工具。此时可通过 `coremcp.ToolSpec.OutputSchema` 显式提供 JSON Schema，例如 `backend/apps/admin/mcp/tools.go` 中 `config_read` 的 `value` 字段声明为六类 JSON 值联合类型。
 
-### 方向四：配置层与开关
+> 注意：工具实现属于入口层，应调用 `apps/<app>/services/` 或命令中心白名单；需要原始 SQL 的查询请下沉到 `services/mcp` 之类的服务包，遵守 `backend/scripts/check.sh` 的四层边界门禁。
 
-`backend/config/config.go` 的分层优先级为：内嵌 `backend/config/app.json` 默认值 → `backend/config.local.json` 覆盖 → `MADONG_*` 环境变量覆盖。规划中若增加 MCP 配置段，应沿用该机制，例如增加总开关、端点路径与工具白名单，而不是在业务代码中硬编码。
+## 3. 在插件中注册工具
 
-## 实施顺序建议（规划中，尚未实现）
+插件工具放在 `backend/plugin/<key>/internal/mcp/`，并由插件根目录 `register.go` blank import；`bootstrap/plugin_imports.go` 已烘焙插件包，无需改动宿主或 `gen_plugin_imports.sh`。完整示例见 `backend/plugin/madong_demo/internal/mcp/notes_count.go`：
 
-1. 在 `backend/database/seeders/data/permissions.json` 补齐 `mcp:*` 权限码，并通过 `madong:migrate-admin-menu --sync` 同步菜单（命令见 `backend/apps/commands/config/menu.go`）。
-2. 在 `backend/config/app.json` 与 `backend/config/config.go` 中增加 MCP 开关与工具白名单配置。
-3. 定义工具注册表与权限码映射，复用 `JWTAuth` / `Permission` 与 `apps/commands/registry` 白名单。
-4. 实现 `/mcp` 路由与协议处理，并在 `backend/tests/feature/` 中以 HTTP feature 测试覆盖鉴权、越权与工具调用边界。
-5. 更新 `backend/database/seeders/data/menu/admin.json` 的菜单可见性与前端页面。
+```go
+package mcp
 
-> 注意：以上五步均未完成。当前若需要命令执行或查询能力，请使用 `backend/apps/commands/` 中已注册的命令与 `backend/apps/admin/routes.go` 中已存在的 `/adminapi/*` 接口。现状与证据见 [6.1 MCP 工具现状](index.md)、[6.2 预留配置与菜单](configuration.md)，插件扩展机制见 [7.4 后端扩展注册](../../plugin/backend-plugin.md)。
+import (
+	"context"
+	coremcp "madong/core/mcp"
+)
+
+type notesCountOut struct{ Count int `json:"count"` }
+
+func init() {
+	coremcp.Register[struct{}, notesCountOut](coremcp.ToolSpec{
+		Name: "demo_notes_count", Title: "Demo Notes Count",
+		Description: "查看示例插件 demo_notes 记录数",
+		Permission: "", Source: "plugin:madong_demo", ReadOnly: true,
+	}, func(ctx context.Context, _ *coremcp.CallToolRequest, _ struct{}) (*coremcp.CallToolResult, notesCountOut, error) {
+		count, err := svcn.Count(ctx) // madong/plugin/madong_demo/internal/services/note
+		if err != nil {
+			return nil, notesCountOut{}, err
+		}
+		return nil, notesCountOut{Count: count}, nil
+	})
+}
+```
+
+在 `backend/plugin/madong_demo/register.go` 的 import 块追加 `_ "madong/plugin/madong_demo/internal/mcp"` 即可。插件只需导入 `madong/core/mcp`，不必直接依赖 MCP SDK；`tools/list` 与 `tool_catalog` 都会显示 `source=plugin:madong_demo` 的工具。
+
+## 4. 安全约束与测试
+
+- 所有写操作与敏感读操作必须设置 `mcp:*` 权限码，不得依赖默认匿名身份；`db_query` 仅允许单条 `SELECT`、拒绝 `;` 与写关键字、强制 `LIMIT <= 100`、表名前缀白名单（默认 `sys_`）。
+- `config_read` 对 `password` / `secret` / `token` / `private_key` / `app_key` 字段递归脱敏；`admin_account_query` 不返回手机号与密码字段。
+- 新增工具时在 `backend/tests/feature/mcp_test.go` 中补充匿名/越权/合法输入/非法输入四类断言，并运行 `bash scripts/check.sh`。
+
+## 5. 后续方向
+
+- 引入持久化会话存储与事件重放，支持跨请求恢复长时间工具调用。
+- 为 `db_query` 增加按角色配置的表/列级白名单与审计日志。
+- 增加 `resources` / `prompts` 能力及工具级速率限制。
+
+> 提示：现有工具清单、参数与权限码见 [6.4 MCP 工具清单](tools.md)，配置项见 [6.2 配置与鉴权](configuration.md)。

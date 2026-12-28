@@ -99,7 +99,7 @@ bash scripts/cli.sh madong-download:template --admin --repo=file:///path/to/loca
 下载方式：
 - `git`：目标已是带 `origin` 的有效仓库时执行 `git pull origin <branch>`；否则先克隆到 `.template-tmp/`，再替换目标目录，避免半成品落盘。
 - `zip`：按镜像归档模板生成地址（`github.com/{path}/archive/refs/heads/{branch}.zip` 等），用 `net/http` 下载后安全解压（剥离顶层目录、拒绝 `..` 穿越）；`gitee`/`gitcode` 强制直连。
-- 补丁：修正 `tooling/node-utils`、`internal/node-utils` 的 `node ./scripts/build.mjs` → `pnpm exec tsdown`、根目录 `lefthook install` 追加 `|| exit 0`，web 端改为 `nuxi generate && node scripts/ensure-index.mjs` 并生成 `scripts/ensure-index.mjs`。
+- 补丁：修正 `tooling/node-utils`、`internal/node-utils` 的 `node ./scripts/build.mjs` → `pnpm exec tsdown`、根目录 `lefthook install` 追加 `|| exit 0`；web 端将构建脚本规范为 `nuxi generate && node scripts/ensure-index.mjs`（兼容上游已链式调用的新格式），仅在上游缺少 `scripts/ensure-index.mjs` 时写入内置脚本，不覆盖上游同名文件。
 
 ## 模块与 Go 工作区文件
 
@@ -114,6 +114,7 @@ require (
 	github.com/go-sql-driver/mysql v1.10.1
 	github.com/golang-jwt/jwt/v5 v5.4.0
 	github.com/google/uuid v1.6.0
+	github.com/modelcontextprotocol/go-sdk v1.9.1
 	github.com/mojocn/base64Captcha v1.3.8
 	go.laravel.com v0.3.0
 	golang.org/x/crypto v0.59.0

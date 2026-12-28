@@ -53,8 +53,9 @@
 - [6. MCP 工具](guide/backend/mcp/index.md)
 
   - [6.1 MCP 工具现状](guide/backend/mcp/index.md)
-  - [6.2 预留配置与菜单](guide/backend/mcp/configuration.md)
-  - [6.3 接入规划](guide/backend/mcp/roadmap.md)
+  - [6.2 配置与鉴权](guide/backend/mcp/configuration.md)
+  - [6.3 接入与扩展指南](guide/backend/mcp/roadmap.md)
+  - [6.4 MCP 工具清单](guide/backend/mcp/tools.md)
 
 - [7. 插件开发](guide/plugin/index.md)
 

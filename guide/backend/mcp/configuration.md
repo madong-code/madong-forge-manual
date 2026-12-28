@@ -1,107 +1,85 @@
-# 6.2 预留配置与菜单
+# 6.2 配置与鉴权
 
-本节列出 madong-forge 中与 MCP 相关的全部「预留」静态数据，来自种子菜单与中间件白名单，**没有任何一项对应 Go 路由或处理器**。
+本节列出 MCP 服务的配置分层、鉴权通道、权限码与中间件适配，均对应 `backend/` 当前实现。
 
-## 1. 隐藏菜单：code=mcp / path=/mcp
+## 1. 配置文件 `backend/config/mcp.json`
 
-`backend/database/seeders/data/menu/admin.json` 末尾的目录节点：
+`backend/config/config.go` 的 `//go:embed *.json` 会加载 `app.json`、`install.json`、`mcp.json`，因此 MCP 配置与项目其他配置共用一套优先级：
 
-```json
-{
-  "app": "admin",
-  "title": "MCP 管理",
-  "code": "mcp",
-  "level": null,
-  "type": 1,
-  "sort": 9999,
-  "path": "/mcp",
-  "component": null,
-  "icon": "ant-design:api-outlined",
-  "is_show": 0,
-  "is_link": 0,
-  "enabled": 1,
-  "methods": "GET",
-  "children": []
-}
-```
+1. `backend/config/mcp.json` 内嵌默认
+2. `backend/config.local.json` 的 `mcp` 段（字段级合并）
+3. `MADONG_MCP_*` 环境变量（最高）
 
-| 字段 | 值 | 含义 |
-| --- | --- | --- |
-| `code` | `mcp` | 菜单与权限索引键 |
-| `path` | `/mcp` | 菜单路径（仅前端路由语义，无后端路由） |
-| `type` | `1` | 目录 |
-| `is_show` | `0` | 隐藏菜单，不在后台导航显示 |
-| `sort` | `9999` | 排序靠后 |
-| `enabled` | `1` | 种子中启用，但无实现 |
-
-该菜单由 `backend/database/seeders/menus.go` 写入 `sys_menu`，也可由 `backend/database/seeders/menu_sync.go` 的 `SyncMenus` 按 `--sync` / `--full` 两种模式同步。
-
-## 2. 五个 MCP 权限码
-
-`backend/database/seeders/data/menu/admin.json` 中 `mcp` 节点的 `children` 均为 `type: 3`、`is_show: 0`、`enabled: 1` 的操作项：
-
-| code | title | methods |
-| --- | --- | --- |
-| `mcp:cache:clear` | 清理缓存（MCP） | POST |
-| `mcp:db:query` | 数据库查询（MCP） | GET |
-| `mcp:job:trigger` | 触发定时任务（MCP） | POST |
-| `mcp:config:read` | 配置读取（MCP） | GET |
-| `mcp:admin:query` | 管理员查询（MCP） | GET |
-
-> 注意：`backend/database/seeders/data/permissions.json` 目前是 203 个权限码的扁平数组，**并未包含上述 `mcp:*` 条目**。因此这 5 个编码在后端中只是菜单种子 code，并未进入独立权限码清单。
-
-相关快照文件：`backend/tests/fixtures/golden/get_responses.json` 保留了这些菜单与权限项的响应快照。
-
-## 3. CORS 白名单中的 mcp/*
-
-`backend/apps/shared/middleware/middleware.go`：
-
-```go
-func Register(m *laravel.Middleware, cfg *config.Config) {
-	m.Global = append(m.Global, Lang{})
-	m.Replace(middleware.HandleCORS{
-		Paths:            []string{"adminapi/*", "upload/*", "install/*", "mcp/*"},
-		AllowedOrigins:   []string{"*"},
-		AllowedMethods:   []string{"GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"},
-		AllowedHeaders:   []string{"Authorization", "Content-Type", "Accept-Language", "X-Tenant-Id", "X-Requested-With"},
-		ExposedHeaders:   []string{"Authorization"},
-		AllowCredentials: false,
-		MaxAge:           time.Hour,
-	})
-}
-```
-
-`mcp/*` 与 `adminapi/*`、`upload/*`、`install/*` 并列，仅用于跨域中间件匹配。
-
-## 4. 项目配置中没有 MCP 配置段
-
-`backend/config/app.json` 只定义了 `plugin`、`lang`、`upload` 三组配置：
+内嵌默认值：
 
 ```json
 {
-  "plugin": {
-    "mode": "auto",
-    "root": "plugin",
-    "runtime": "storage/plugin",
-    "admin_template": "template/admin/src/plugin",
-    "web_template": "template/web/app/plugin"
-  },
-  "lang": { "...": "..." },
-  "upload": { "root": "storage/app/public" }
+  "mcp": {
+    "enable": true,
+    "endpoint": "/mcp",
+    "server_name": "madong",
+    "server_version": "1.0.0",
+    "stateless": false,
+    "auth": {
+      "api_key": true,
+      "jwt": true,
+      "allow_anonymous": true,
+      "api_keys": {
+        "dev-editor-key-local": { "name": "dev-editor", "permissions": ["*"] }
+      }
+    },
+    "tools": {},
+    "db_query": { "allowed_prefixes": ["sys_"] }
+  }
 }
 ```
 
-`backend/config/config.go` 对应的 `Config` 结构体只有 `Plugin`、`Lang`、`Upload`、`BasePath` 四个字段；支持 `config.local.json` 覆盖与 `MADONG_*` 环境变量覆盖（`MADONG_PLUGIN_MODE`、`MADONG_LANG_DEFAULT` 等），**没有 MCP 开关或端点配置项**。
+| 字段 | 说明 | 默认 |
+| --- | --- | --- |
+| `enable` | 总开关；`false` 时 `/mcp` 返回 404，`madong-mcp:serve` 拒绝启动 | `true` |
+| `endpoint` | Streamable HTTP 路径，注册在 `backend/apps/admin/web.go` | `/mcp` |
+| `server_name` / `server_version` | `initialize` 返回的 `serverInfo` | `madong` / `1.0.0` |
+| `stateless` | `true` 启用无状态模式（SDK 支持 `2026-07-28` 协议所必需，但 GET/DELETE 返回 405）；`false` 保留会话与 GET SSE/DELETE | `false` |
+| `auth.api_key` / `auth.jwt` | 双通道认证开关 | `true` |
+| `auth.allow_anonymous` | 无凭证请求是否允许；匿名仅可见 `permission=""` 的工具 | `true` |
+| `auth.api_keys` | `key → {name, permissions}` 映射；`["*"]` 为通配权限 | 内置开发密钥 |
+| `tools` | 按工具名启停，如 `{"db_query": false}`，被关闭的工具不出现在 `tools/list` | `{}` |
+| `db_query.allowed_prefixes` | `db_query` 允许的逻辑表名前缀 | `["sys_"]` |
 
-## 5. 路由核对结论
+环境变量覆盖：`MADONG_MCP_ENABLE`、`MADONG_MCP_ENDPOINT`、`MADONG_MCP_STATELESS`、`MADONG_MCP_ALLOW_ANONYMOUS`、`MADONG_MCP_API_KEY`（追加一个权限为 `["*"]` 的密钥）。布尔值支持 `true`/`1` 与 `false`/`0`。
 
-| 路由文件 | 是否出现 MCP 路由 |
-| --- | --- |
-| `backend/apps/admin/routes.go` | 否 |
-| `backend/apps/api/routes.go` | 否 |
-| `backend/apps/install/routes.go` | 否 |
-| `backend/apps/admin/plugin_routes.go` | 否（仅挂载 `coreplugin.RoutesFor(coreplugin.GroupAdmin)`） |
-| `backend/apps/api/plugin_routes.go` | 否（仅挂载 `coreplugin.RoutesFor(coreplugin.GroupAPI)`） |
-| `backend/apps/admin/dispatch.go` | 否（生成式业务分发表） |
+> 注意：`config.local.json` 的 `api_keys` 为字段级合并，不能删除内嵌的 `dev-editor-key-local`；生产环境应通过覆写该键为 `{"name":"disabled","permissions":[]}` 使其失效，并关闭 `allow_anonymous`。
 
-> 提示：以上三类预留数据（隐藏菜单、权限码、CORS 白名单）均无对应路由，不应在客户端或文档中当作可调用的 MCP 能力使用。现状总览见 [6.1 MCP 工具现状](index.md)，后续接入方向见 [6.3 接入规划](roadmap.md)。
+## 2. 双通道鉴权与权限码
+
+`backend/core/mcp/auth.go` 的 `Authenticate` 按以下顺序解析身份：
+
+1. `X-Mcp-Api-Key`：命中 `auth.api_keys` 后直接使用其 `permissions`（`*` 表示全部）。
+2. `Authorization: Bearer <token>` 或 `?token=`：由 `backend/apps/admin/mcp/auth.go` 的 `JWTVerifier` 调用 `services.From(ctx).JWT.Verify` 与 `svcadmin.FindAdminByID`，超级管理员获得 `["*"]`，其他管理员通过 `svcadmin.PermissionCodes` 获取角色权限码（与 `apps/shared/middleware/auth.go` 一致）。
+3. 无凭证：仅当 `allow_anonymous=true` 时以 `anonymous` 身份继续；否则返回 HTTP 401 JSON-RPC 错误。
+
+`coremcp.DefaultAuthorizer` 保证「可见即可执行」：`tools/list` 按当前身份过滤工具；`tools/call` 在 handler 内再次校验权限，`permission="login"` 要求已登录身份，`permission="mcp:..."` 要求对应权限码。
+
+隐藏菜单 `backend/database/seeders/data/menu/admin.json` 中的 5 个 `mcp:*` 子菜单 code 与工具一一对应：
+
+| 权限码 | 工具 | 复用入口 |
+| --- | --- | --- |
+| `mcp:cache:clear` | `cache_clear` | `apps/commands/registry.ExecuteTarget(ctx, "cache:clear")` |
+| `mcp:config:read` | `config_read` | `apps/admin/services/config.GetByCode` / `GetByGroup` |
+| `mcp:admin:query` | `admin_account_query` | `apps/admin/services/system.FindAdminOptionPage` |
+| `mcp:db:query` | `db_query` | `apps/admin/services/mcp.Query` |
+| `mcp:job:trigger` | `job_trigger` | `apps/admin/services/ops.CrontabExecute` |
+
+> 提示：这 5 个编码已在菜单种子与 `sys_menu` 中，无需修改 `permissions.json` 或新增菜单即可对非超管授权；`backend/tests/feature/seed_test.go` 锁定的 `sys_menu=226` 与 golden 快照保持不变。
+
+## 3. 中间件、CORS 与 CSRF
+
+- `backend/apps/admin/web.go` 在 `Fallback` 之前以 `route.Match([]string{"GET","POST","DELETE"}, endpoint, ...).Timeout(0)` 挂载端点，因此 GET SSE 长连接不受请求超时限制；OPTIONS 由 `corsPreflight` 处理。
+- `backend/apps/shared/middleware/middleware.go` 将 `mcp`（按配置的 `endpoint` 动态取值）加入 CORS 白名单与 `ValidateCSRFToken.Except`，并放行 `X-Mcp-Api-Key` 请求头。MCP 客户端使用 API Key 或 Bearer JWT 而非浏览器 CSRF Cookie，因此必须豁免 CSRF 校验，否则 POST 会返回 403。
+- `backend/core/mcp/server.go` 在 `stateless=false` 时通过 `ServerOptions.SupportedProtocolVersions` 协商到 `2025-11-25`，以保留会话、GET SSE 与 DELETE；需要 `2026-07-28` 客户端时设置 `stateless=true`。
+
+## 4. STDIO 鉴权
+
+`madong-mcp:serve` 没有 HTTP 请求头，改由环境变量 `MADONG_MCP_API_KEY` 或 `MADONG_MCP_JWT` 传入凭证，经 `coremcp.AuthenticateStdio` 解析；未设置且 `allow_anonymous=true` 时以匿名身份运行。所有诊断信息写 stderr，stdout 仅供 JSON-RPC 帧使用（`backend/scripts/cli.sh` 的插件扫描输出已重定向到 stderr）。
+
+> 注意：相关端到端断言见 `backend/tests/feature/mcp_test.go`（HTTP 鉴权、权限过滤、6 工具、插件工具、CLI 与 STDIO 传输）。

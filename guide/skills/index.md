@@ -32,6 +32,6 @@
 
 - 技能包**不是**可执行的后端代码，也不参与 `go build` 或运行时。
 - 技能包中的部分示例面向通用的 Inertia + React 骨架；`madong-forge` 后台使用的是共用契约前端 `template/admin`（Vue Vben Admin），后台静态资源在 `backend/public/admin`，因此 `inertia-frontend` 主要作为框架侧约定参考，不能据此假定本仓库存在 `resources/js/`。
-- 仓库当前没有 `CHANGELOG` 文件，也没有官方 MCP 服务端点，相关事实见 [11.2 后端问题](../faq/backend.md) 与 [12.1 版本记录](../changelog/index.md)。
+- 仓库当前没有 `CHANGELOG` 文件；MCP 服务端点已实现，配置与扩展方式见 [6.1 MCP 工具现状](../backend/mcp/index.md) 与 [12.1 版本记录](../changelog/index.md)。
 
 如需扩展团队自己的技能，参见 [9.4 编写自定义 Skill](authoring.md)。

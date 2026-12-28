@@ -1,12 +1,12 @@
 # 12.1 版本记录
 
-本节如实说明仓库未提供 `CHANGELOG` 文件，并记录当前 Madong Admin Go 移植版的可核验基线；后续版本记录的维护约定与写法也一并给出。升级操作步骤见 [12.2 升级指南](upgrade.md)。
+本节如实说明仓库未提供 `CHANGELOG` 文件，并记录当前 `madong-forge` 的可核验基线；后续版本记录的维护约定与写法也一并给出。升级操作步骤见 [12.2 升级指南](upgrade.md)。
 
 ## 仓库现状
 
 `backend/` 与 `D:\Work\go` 下均**未提供 `CHANGELOG`、`CHANGELOG.md` 或等价的版本发布说明文件**。因此本节不虚构历史版本号、发布日期或变更条目，只记录可从源码直接核验的当前基线。
 
-## 当前 Go 移植基线
+## 当前版本基线
 
 | 项目 | 当前值 | 依据 |
 | --- | --- | --- |
@@ -15,7 +15,7 @@
 | 框架依赖 | `go.laravel.com v0.3.0` | `backend/go.mod`、`backend/plugin/go.mod` |
 | 工作区 | `use ( . ./plugin )` | `backend/go.work` |
 | 本地替换 | `replace madong/plugin => ./plugin`（根）、`replace madong => ..`（plugin 子模块） | `backend/go.mod`、`backend/plugin/go.mod` |
-| 前端契约 | 兼容共用 `template/admin` 的 315 个 `/adminapi` 接口条目 | `backend/AGENTS.md`、`backend/tests/fixtures/golden/route_contract.json`（315 条） |
+| 前端契约 | 共用契约前端 `template/admin` 的 315 个 `/adminapi` 接口条目 | `backend/AGENTS.md`、`backend/tests/fixtures/golden/route_contract.json`（315 条） |
 | 应用形态 | 单租户，无 `platform` 或租户层；按应用分组的四层架构 | `backend/AGENTS.md` |
 | 核心包 | `bootstrap/app.go` 安装 `install.New()`、`api.New()`、`admin.New()` | `backend/bootstrap/app.go` |
 | API 前缀与健康检查 | `/adminapi`、`/up` | `backend/bootstrap/app.go` 的 `Routes` |
@@ -44,7 +44,7 @@
 
 1. **新增文件而非重写历史**：在 `backend/CHANGELOG.md`（或本手册对应版本页）追加新版本段落，不改写已发布条目；若本手册新增页面，按 `manual/AI-GUIDE.md` 的规则同步 `_sidebar.md` 与实际 `.md` 路径。
 2. **按版本倒序，标注可核验事实**：每段以版本号与日期开头，区分「新增」「变更」「修复」「移除」，每条写明涉及的真实源码路径（如 `backend/apps/commands/schedule.go`）或命令。
-3. **区分 Go 移植版与框架版本**：分别记录 `madong` 自身变更与 `go.laravel.com` 依赖版本变更；框架升级按 [12.2 升级指南](upgrade.md) 与 `backend/.agents/skills/upgrading-laravel-go/SKILL.md` 的流程执行。
+3. **区分 madong-forge 与框架依赖版本**：分别记录 `madong` 自身变更与 `go.laravel.com` 依赖版本变更；框架升级按 [12.2 升级指南](upgrade.md) 与 `backend/.agents/skills/upgrading-laravel-go/SKILL.md` 的流程执行。
 4. **记录契约与安全影响**：涉及 `/adminapi` 契约、权限码、JWT、迁移或配置项变更时，明确写出对部署与前端的影响，并链接到 [10.1 部署总览](../deploy/index.md) 或 [11.1 FAQ 总览](../faq/index.md)。
 5. **发布前跑质量门禁**：执行 `bash scripts/check.sh`，并在记录中写明验证结果（`gofmt`、`go vet`、`go build`、`go test` 与依赖边界）。
 

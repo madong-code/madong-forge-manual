@@ -1,6 +1,6 @@
 # 5.5 SSE 流式响应
 
-`backend/core/foundation/sse/sse.go` 复刻 PHP `Sse` 工具的线格式，供插件安装/卸载、安装向导与 Web 终端等长连接场景推送进度与结果；`backend/apps/admin/routes.go` 为这些路由统一设置 `.Timeout(0)`。
+`backend/core/foundation/sse/sse.go` 定义 SSE 线格式，供插件安装/卸载、安装向导与 Web 终端等长连接场景推送进度与结果；`backend/apps/admin/routes.go` 为这些路由统一设置 `.Timeout(0)`。
 
 ## 帧格式与 Payload
 
@@ -39,7 +39,7 @@ data: {"data":{"status":"progress","message":"连接成功","progress":5,"data":
 | `heartbeat` | `Heartbeat(id)` | `status:"heartbeat"`、`message:"keep alive"` | 保活 |
 | `retry` | `Retry(retryMs, id)` | `status:"retry"`、`retry_ms` | 重连提示 |
 
-共用前端通过 `parseEvent(event.data)` 读取上述 JSON 结构，再按 `event` 与 `data.status` 分支处理。
+共用契约前端通过 `parseEvent(event.data)` 读取上述 JSON 结构，再按 `event` 与 `data.status` 分支处理。
 
 ## Writer
 

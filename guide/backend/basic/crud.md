@@ -1,6 +1,6 @@
 # 4.10 通用 CRUD
 
-`backend/core/crud/crud.go` 与 `backend/core/crud/formats.go` 复刻 PHP `Crud` 基类，提供列表、详情、写入、状态变更、软删除恢复与四种输出格式；`backend/core/foundation/tree/tree.go` 提供通用树组装能力。
+`backend/core/crud/crud.go` 与 `backend/core/crud/formats.go` 提供列表、详情、写入、状态变更、软删除恢复与四种输出格式；`backend/core/foundation/tree/tree.go` 提供通用树组装能力。
 
 ## Options[T] 与 WriteOptions
 
@@ -66,7 +66,7 @@ func InputFilter(r *web.Request, opts WriteOptions) (db.Values, error) {
 }
 ```
 
-`FilterMap(values, columns)` 对已解码的 map（如批量菜单写入）执行同样的列白名单与空时间戳裁剪；`StringifyJSON(v, keys...)` 将指定键的数字序列化为字符串，用于对齐 PHP Eloquent casts。
+`FilterMap(values, columns)` 对已解码的 map（如批量菜单写入）执行同样的列白名单与空时间戳裁剪；`StringifyJSON(v, keys...)` 将指定键的数字序列化为字符串，用于保持长整型 ID 的精度。
 
 > 注意：`password` 字段只要非空就会被 bcrypt 哈希，空字符串则被删除，因此更新其他字段时不会意外清空密码。
 

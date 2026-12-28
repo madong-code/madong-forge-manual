@@ -1,6 +1,6 @@
 # 11.3 部署问题
 
-本节汇总 Madong Admin Go 移植版部署与运维中的常见真实问题，逐项给出源码依据与排查步骤。后端功能与接口语义相关问题见 [11.2 后端问题](backend.md)。
+本节汇总 `madong-forge` 部署与运维中的常见真实问题，逐项给出源码依据与排查步骤。后端功能与接口语义相关问题见 [11.2 后端问题](backend.md)。
 
 ## 端口 8500 占用或未监听
 
@@ -92,14 +92,14 @@ location ~ ^/adminapi/(?:install(?:/|$)|plugin/|terminal(?:/|$)) {
 
 ## 二进制模式与源码模式差异
 
-**现象**：开发环境插件前端与模板正常，部署到二进制环境后插件模板、菜单或依赖合并行为不同。
+**现象**：开发环境插件前端与共用契约前端正常，部署到二进制环境后插件前端资源、菜单或依赖合并行为不同。
 
 **原因**：`backend/core/plugin/mode.go` 定义了 `auto`、`source`、`binary` 三种模式：
 
 | 模式 | 判定方式 | 行为 |
 | --- | --- | --- |
-| `source` | 显式 `MADONG_PLUGIN_MODE=source` 或 `config.local.json` 设置，或 `auto` 且同级存在 `template/admin` 与 `template/web` | 插件引擎向 `plugin.admin_template` / `plugin.web_template` 部署前端源模板并合并依赖 |
-| `binary` | 显式 `MADONG_PLUGIN_MODE=binary` 或 `auto` 且同级没有 `template/admin` 与 `template/web` | 跳过模板源部署与依赖合并，依赖 `scripts/build-binary.sh` 烘焙进 `public/admin` 的页面 |
+| `source` | 显式 `MADONG_PLUGIN_MODE=source` 或 `config.local.json` 设置，或 `auto` 且同级存在 `template/admin` 与 `template/web` | 插件引擎向 `plugin.admin_template` / `plugin.web_template` 部署插件前端资源并合并依赖 |
+| `binary` | 显式 `MADONG_PLUGIN_MODE=binary` 或 `auto` 且同级没有 `template/admin` 与 `template/web` | 跳过前端资源部署与依赖合并，依赖 `scripts/build-binary.sh` 烘焙进 `public/admin` 的页面 |
 | `auto` | 默认值（`backend/config/app.json`） | 按上述目录存在性自动选择 |
 
 **处理**：二进制部署显式设置 `MADONG_PLUGIN_MODE=binary`（或 `{"plugin":{"mode":"binary"}}`），并确保构建阶段已运行 `bash scripts/build-binary.sh`；目标机只需 `madong.exe`、`public/`、`config/`、`plugin/`、`storage/plugin/`、`.env`，无需 Go 工具链与 `template/`。此外，二进制应放在 Go module 树之外，以便框架 `config.Root()` 解析到自身目录。

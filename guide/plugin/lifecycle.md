@@ -1,6 +1,6 @@
 # 7.3 安装与卸载生命周期
 
-`backend/core/plugin/engine.go` 实现了声明式安装引擎，沿用 PHP `PluginInstallService` / `PluginUninstallService` / `PluginDependencyService` 的 SSE 进度契约。HTTP 层由 `backend/apps/admin/handlers/plugin/install.go` 的 `bridge` / `stream` 把 `sse.Event` 桥接到 `web.EventStream`（`WithoutEndEvent: true`），路由在 `backend/apps/admin/routes.go` 中以 `.Timeout(0)` 注册；命令行层由 `backend/apps/commands/plugin/plugin.go` 的 `commandSender` 打印事件。
+`backend/core/plugin/engine.go` 实现了声明式安装引擎，通过 SSE 进度事件推送安装/卸载过程。HTTP 层由 `backend/apps/admin/handlers/plugin/install.go` 的 `bridge` / `stream` 把 `sse.Event` 桥接到 `web.EventStream`（`WithoutEndEvent: true`），路由在 `backend/apps/admin/routes.go` 中以 `.Timeout(0)` 注册；命令行层由 `backend/apps/commands/plugin/plugin.go` 的 `commandSender` 打印事件。
 
 ## Install 流程与 SSE 进度
 
@@ -16,7 +16,7 @@
 | 50 | 执行迁移与种子 | `RunMigrations`；若无受管迁移则回退 `RunInstallSQL` |
 | 60 | 安装菜单 | `InsertPluginMenus` |
 | 68 | 模板落盘 | `CopyTemplates`，统计 `Pending` 标记 |
-| 80 | 合并插件依赖 | `mergeDependencies` → `MergeNpm` / `ComposerStatuses` / `Registry.Register` |
+| 80 | 合并插件依赖 | `mergeDependencies` → `MergeNpm` / 依赖状态汇总 / `Registry.Register` |
 | 90 | 创建安装标记 | `NewInstalled(manifest)` 与 `marker.Save` |
 | 95 | 安装标记创建成功 | `upsertSysPlugin` 写入/刷新 `sys_plugin`，`logPluginAction(ctx, key, "install", "", version)` 写 `sys_plugin_log` |
 | completed | 插件安装完成 | 返回 `{plugin, version, templates_pending, dependency_status}` |
@@ -32,7 +32,7 @@
 | 10 | 插件卸载开始 | `LoadManifest` |
 | 30 | 回滚迁移 | 仅当 `manifest.Uninstall.DropTables == true`：`RollbackMigrations` + `RunUninstallSQL` |
 | 40 | 卸载菜单 | `ClearPluginMenus` 硬删除 `source='plugin:{key}'` |
-| 55 | 清理前端模板 | `DeleteTemplates` |
+| 55 | 清理前端资源 | `DeleteTemplates` |
 | 65 | 移除依赖声明 | `removeDependencies` → `RemoveNpm` + `Registry.Release` |
 | 90 | 删除安装配置 | `RemoveInstalled`；`sys_plugin.installed_at` 置空 |
 | completed | 插件卸载成功 | `logPluginAction(ctx, key, "uninstall", manifest.Version, "")` |
@@ -80,7 +80,7 @@
 | 10 | 备份当前安装状态 | 将 `installed.json` 原样复制到 `storage/plugin/backup/{key}-{installed.Version}.json` |
 | 40 | 执行升级迁移与种子 | `RunMigrations`（或回退 `RunInstallSQL`） |
 | 60 | 刷新菜单与权限 | `ClearPluginMenus` + `InsertPluginMenus` |
-| 75 | 更新前端模板 | `CopyTemplates` |
+| 75 | 更新插件前端资源 | `CopyTemplates` |
 | 85 | 合并插件依赖 | `mergeDependencies` + `marker.Save` + `upsertSysPlugin` |
 | completed | 插件升级完成 | 返回 `{plugin, from_version, version}` |
 

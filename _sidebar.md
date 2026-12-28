@@ -63,7 +63,7 @@
   - [7.3 安装与卸载生命周期](guide/plugin/lifecycle.md)
   - [7.4 后端扩展注册](guide/plugin/backend-plugin.md)
   - [7.5 插件数据库与菜单](guide/plugin/database.md)
-  - [7.6 前端模板与资源](guide/plugin/frontend-plugin.md)
+  - [7.6 共用契约前端与资源](guide/plugin/frontend-plugin.md)
   - [7.7 插件命令](guide/plugin/command.md)
 
 - [8. 二开指南](guide/dev-guide/index.md)

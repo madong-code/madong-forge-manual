@@ -70,12 +70,12 @@ backend/.agents/skills/
 
 - 优先写 HTTP 功能测试（`client.Get`、`client.Post`、`client.PostJSON` 等），用 `queuetest.New`、`mailtest.New` 等 fake 隔离副作用，测试真实行为而不是框架内部。
 - 保持 `laraveltest.RefreshDatabase` 开启，不硬编码自增 ID；job、listener 和调度逻辑在独立测试文件中直接调用。
-- 本仓库的测试集中在 `backend/tests/feature/`，并包含 `backend/tests/fixtures/golden/` 契约快照。
+- 本仓库的测试集中在 `backend/tests/feature/`，并包含 `backend/tests/fixtures/golden/` 接口契约基线快照。
 
 ### inertia-frontend
 
 - 描述 Inertia v3 + React + TypeScript + Tailwind v4 的页面、表单、`<Link>`、`<Form>`、共享 props 与 `npm run types:check` / `npm run check` / `npm run build` 验证命令。
-- `backend/AGENTS.md` 也收录了前端检查命令，但 Madong 的前端源码在共用的 `template/admin`，生产静态包位于 `backend/public/admin`，详见 [10.3 前端静态资源](../deploy/frontend.md)。
+- `backend/AGENTS.md` 也收录了前端检查命令，但 `madong-forge` 的前端源码在共用契约前端 `template/admin`，生产静态包位于 `backend/public/admin`，详见 [10.3 前端静态资源](../deploy/frontend.md)。
 
 ### upgrading-laravel-go
 

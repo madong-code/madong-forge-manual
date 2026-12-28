@@ -55,7 +55,7 @@ backend/apps/
 │   ├── registry/                # CLI 与进程内目标共享注册表
 │   ├── internal/cmdutil/        # 分组共享小工具
 │   ├── config/, make/, metadata/, maintenance/, plugin/
-│   │                            # 按 PHP app/command 风格分组，各组 init() 自注册
+│   │                            # 按功能分组，各组 init() 自注册
 ├── shared/
 │   ├── shared.go, current_user.go, static.go
 │   ├── models/, enum/, middleware/, lang/
@@ -135,10 +135,8 @@ backend/storage/
 backend/scripts/
 ├── build-binary.sh          # 构建自包含发布二进制并烘焙插件前端资源
 ├── check.sh                 # gofmt / gen_plugin_imports --check / vet / build / test / 边界检查
-├── convert_seed_data.php    # 种子数据转换辅助
 ├── dev.sh                   # 生成插件导入后运行 Air 热重载
-├── gen_plugin_imports.sh    # 扫描插件并生成 bootstrap/plugin_imports.go
-└── validate_seed_data.php   # 种子数据校验辅助
+└── gen_plugin_imports.sh    # 扫描插件并生成 bootstrap/plugin_imports.go
 
 backend/tests/
 ├── tests.go

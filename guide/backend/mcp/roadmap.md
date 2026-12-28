@@ -1,6 +1,6 @@
 # 6.3 接入规划
 
-本章基于 `backend/` 现有真实能力，提出 Go 版 MCP 服务的可选接入方向与实施顺序，所有内容均标注为「规划中，尚未实现」。
+本章基于 `backend/` 现有真实能力，提出 madong-forge 中 MCP 服务的可选接入方向与实施顺序，所有内容均标注为「规划中，尚未实现」。
 
 > 提示：本章全部内容均为**规划中，尚未实现**。Go 后端当前没有 MCP 服务端，以下只是在现有真实能力之上提出的可选接入方向，不代表已存在的 API、端点或工具。
 
@@ -14,10 +14,8 @@
 | JWT 与 RBAC 权限 | `backend/apps/shared/middleware/auth.go` | `JWTAuth` 支持 Bearer Token 与 `?token=`（EventSource 流使用）；`Permission{Codes}` 校验超级管理员或 `sys_role_menu → sys_menu.code` |
 | SSE 事件格式 | `backend/core/foundation/sse/sse.go` | 复用 `progress` / `completed` / `error` / `runtime_error` / `warning` / `heartbeat` 帧格式 |
 | 插件编译期扩展 | `backend/core/plugin/extensions.go`、`backend/bootstrap/plugin.go` | 后续可通过 `RegisterCommands` / `RegisterRoutes` 扩展工具，而非运行时 dlopen |
-| 隐藏菜单与权限码 | `backend/database/seeders/data/menu/admin.json` | 5 个 `mcp:*` 权限码可作为工具级授权依据 |
+| 隐藏菜单与子菜单 code | `backend/database/seeders/data/menu/admin.json` | 5 个 `mcp:*` 子菜单 code 可作为工具级授权依据（需先补齐权限码种子） |
 | CORS 白名单 | `backend/apps/shared/middleware/middleware.go` | 已预留 `mcp/*` 路径匹配 |
-
-PHP 参考实现位于 `.ref/madong-admin/core/communication/mcp/`、`.ref/madong-admin/config/mcp.php` 与 `.ref/madong-admin/core/communication/mcp/route.php`，可用于对齐协议语义；其中 `/mcp` 为 Streamable HTTP（POST JSON-RPC、GET SSE 流、DELETE 终止会话），鉴权采用 `X-Mcp-Api-Key` 优先于 `Bearer JWT` 的双通道设计。这些描述**仅针对 PHP 参考仓库**。
 
 ## 建议方向（规划中，尚未实现）
 
@@ -55,7 +53,7 @@ PHP 参考实现位于 `.ref/madong-admin/core/communication/mcp/`、`.ref/madon
 
 ### 方向三：SSE 与事件流复用
 
-`backend/core/foundation/sse/sse.go` 定义了与 PHP `Sse` 工具字节级兼容的帧格式 `id: ...\nevent: ...\ndata: ...\n\n`，并提供 `Progress`、`Completed`、`Error`、`RuntimeError`、`Warning`、`Heartbeat`、`Retry` 等构造函数。`backend/apps/admin/handlers/plugin/install.go` 中的 `bridge` 与 `stream` 展示了如何把 `sse.Event` 桥接到 `web.EventStream`。
+`backend/core/foundation/sse/sse.go` 定义了帧格式 `id: ...\nevent: ...\ndata: ...\n\n`，并提供 `Progress`、`Completed`、`Error`、`RuntimeError`、`Warning`、`Heartbeat`、`Retry` 等构造函数。`backend/apps/admin/handlers/plugin/install.go` 中的 `bridge` 与 `stream` 展示了如何把 `sse.Event` 桥接到 `web.EventStream`。
 
 规划中若采用流式工具调用，可复用 `core/foundation/sse` 的帧结构与 `JWTAuth` 对 `?token=` 的支持，并与 `backend/apps/admin/routes.go` 中 `.Timeout(0)` 的长连接注册方式保持一致。
 

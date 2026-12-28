@@ -18,11 +18,10 @@
 
 | 工具 | 用途 | 来源 |
 | --- | --- | --- |
-| Node / pnpm | 构建或开发共用前端模板 `template/admin`；`scripts/build-binary.sh` 调用 `pnpm --dir "$TPL_ADMIN" build` | `backend/README.md`、`backend/scripts/build-binary.sh` |
-| npm 脚本 | `npm run types:check`、`npm run check`、`npm run check:fix`、`npm run build`、`npm run build:ssr` | `backend/AGENTS.md`（在前端模板目录执行） |
+| Node / pnpm | 构建或开发共用契约前端 `template/admin`；`scripts/build-binary.sh` 调用 `pnpm --dir "$TPL_ADMIN" build` | `backend/README.md`、`backend/scripts/build-binary.sh` |
+| npm 脚本 | `npm run types:check`、`npm run check`、`npm run check:fix`、`npm run build`、`npm run build:ssr` | `backend/AGENTS.md`（在共用契约前端目录执行） |
 | Air | 热重载，`bash scripts/dev.sh` 使用 `air -c .air.toml` | `backend/scripts/dev.sh`、`backend/.air.toml`；安装命令 `go install github.com/air-verse/air@latest` |
 | `laravel` CLI（可选） | 直接运行 `laravel route:list` 等命令；未安装时用 `go run . <command>` | `backend/AGENTS.md`、`backend/README.md` |
-| PHP（可选） | 仅运行 `scripts/convert_seed_data.php` / `scripts/validate_seed_data.php` 种子转换与校验辅助脚本 | `backend/scripts/` |
 
 ## 本机 Go 工具链路径
 

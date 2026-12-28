@@ -1,12 +1,12 @@
 # 10.1 部署总览
 
-本节给出 Madong Admin Go 移植版的两条部署路线（源码部署与二进制部署）、运行所需环境变量清单以及静态资源与可写目录清单。后续小节分别展开后端构建、前端资源、Nginx、进程守护与 Docker，入口见 [10.2 后端部署与二进制构建](backend.md)。
+本节给出 `madong-forge` 的两条部署路线（源码部署与二进制部署）、运行所需环境变量清单以及静态资源与可写目录清单。后续小节分别展开后端构建、前端资源、Nginx、进程守护与 Docker，入口见 [10.2 后端部署与二进制构建](backend.md)。
 
 ## 两种部署方式
 
 | 维度 | 源码部署 | 二进制部署 |
 | --- | --- | --- |
-| 目标环境 | 开发机、需要在线加载插件前端源模板的环境 | 生产服务器，无 Go 工具链与 `template/` |
+| 目标环境 | 开发机、需要在线加载插件前端资源的环境 | 生产服务器，无 Go 工具链与共用契约前端 `template/` |
 | 必需文件 | `backend/` 全部源码 + `go.work` + `go 1.27` + 同级 `template/admin` | `madong.exe`、`public/`、`config/`、`plugin/`、`storage/plugin/`、`.env`（可选 `config.local.json`） |
 | 插件模式 | `auto` 时若同级存在 `template/admin` 与 `template/web` 则解析为 `source` | `MADONG_PLUGIN_MODE=binary` 或 `config.local.json` 中 `{"plugin":{"mode":"binary"}}` |
 | 启动方式 | `cd backend && go run . serve --host 0.0.0.0 --port 8500` | `./madong.exe serve --host 0.0.0.0 --port 8500` |
@@ -18,7 +18,7 @@
 
 ## 环境变量清单
 
-框架配置（DB / JWT / LOG / CACHE / QUEUE）由 `go.laravel.com/config` 从 `.env` 与进程环境读取；Madong 项目专属路径由 `backend/config/config.go` 按「嵌入默认值 → `config.local.json` → `MADONG_*` 环境变量」的顺序覆盖。
+框架配置（DB / JWT / LOG / CACHE / QUEUE）由 `go.laravel.com/config` 从 `.env` 与进程环境读取；`madong-forge` 项目专属路径由 `backend/config/config.go` 按「嵌入默认值 → `config.local.json` → `MADONG_*` 环境变量」的顺序覆盖。
 
 ### 框架与业务 `.env`
 
@@ -44,7 +44,7 @@
 
 > 注意：端口 `8500` 是本项目的约定端口（`backend/README.md`、`APP_URL`、`template/admin` 的开发代理均指向 `127.0.0.1:8500`），而 `go.laravel.com` 的默认监听是 `127.0.0.1:8000`。必须在 `.env` 中设置 `SERVER_PORT=8500`，或启动命令带 `--port 8500`。详见 [11.3 部署问题](../faq/deploy.md)。
 
-### Madong 项目专属 `MADONG_*`
+### madong-forge 项目专属 `MADONG_*`
 
 来自 `backend/config/config.go` 的 `applyEnv`：
 

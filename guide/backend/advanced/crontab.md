@@ -20,7 +20,7 @@ func fiveFieldCron(rule string) string {
 }
 ```
 
-PHP 原版使用 6 段（秒在首位）的 cron 规则，如 `0 */5 * * * *`；`go.laravel.com/schedule` 接受 5 段表达式，因此丢弃秒字段得到 `*/5 * * * *`。非 5/6 段的规则被跳过；任务名取 `crontab:<title>`（title 为空时用任务 ID）。
+6 段（秒在前）cron 规则由 `fiveFieldCron` 转为 5 段：如 `0 */5 * * * *` 丢弃秒字段得到 `*/5 * * * *`，`go.laravel.com/schedule` 接受 5 段表达式。非 5/6 段的规则被跳过；任务名取 `crontab:<title>`（title 为空时用任务 ID）。
 
 | 字段 | 说明 |
 | --- | --- |

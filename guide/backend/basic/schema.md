@@ -1,6 +1,6 @@
 # 4.6 查询协议与响应封装
 
-`backend/core/foundation/query/query.go` 定义所有后台列表接口共享的查询协议，`backend/core/foundation/envelope/envelope.go` 定义 `/adminapi` 的响应封装与雪花 ID 字符串化规则，二者共同对齐 PHP 版 `QueryBuilderHelper` 与 `Json`。
+`backend/core/foundation/query/query.go` 定义所有后台列表接口共享的查询协议，`backend/core/foundation/envelope/envelope.go` 定义 `/adminapi` 的响应封装与雪花 ID 字符串化规则。
 
 ## 查询协议：Parse / Params / Filter
 
@@ -80,11 +80,11 @@ GET /adminapi/system/admin?LIKE_user_name=zhang&IN_enabled=1,2&field=created_at&
 
 常量：`CodeSuccess = 0`、`CodeFail = -1`、`CodeUnauthorized = 401`、`CodeForbidden = 403`、`MsgSuccess = "操作成功"`、`MsgFail = "操作失败"`。
 
-> 提示：401/403 除了业务码还设置对应 HTTP 状态，以便前端刷新令牌或登出流程识别；普通业务失败沿用 PHP `Json::fail` 的 HTTP 200 + `code:-1` 约定。
+> 提示：401/403 除了业务码还设置对应 HTTP 状态，以便前端刷新令牌或登出流程识别；普通业务失败以 HTTP 200 + `code:-1` 返回。
 
 ## 雪花 ID 字符串化
 
-`envelope.normalize` 先对 `data` 做 `json.Marshal`，再用 `json.Decoder.UseNumber()` 解析，递归把**长度大于 15 位且不含小数点或指数符号**的 JSON 数字转为字符串，避免 19 位雪花 ID 在 JavaScript `Number` 中丢失精度；键名保持不变，对应 PHP 的 `Json::convertLongNumbersToString`。
+`envelope.normalize` 先对 `data` 做 `json.Marshal`，再用 `json.Decoder.UseNumber()` 解析，递归把**长度大于 15 位且不含小数点或指数符号**的 JSON 数字转为字符串，避免 19 位雪花 ID 在 JavaScript `Number` 中丢失精度；键名保持不变。
 
 ```go
 // backend/core/foundation/envelope/envelope.go

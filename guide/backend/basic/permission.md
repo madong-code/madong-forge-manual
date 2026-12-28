@@ -1,6 +1,6 @@
 # 4.7 认证与权限
 
-认证由 `backend/core/foundation/jwt/` 的 HS256 双令牌体系与 `backend/apps/shared/middleware/auth.go` 的 `JWTAuth` / `Permission` 完成；授权沿用 RBAC 权限码链路，取代 PHP 版 casbin 策略，登录前还包含 RSA 密钥交换与验证码。
+认证由 `backend/core/foundation/jwt/` 的 HS256 双令牌体系与 `backend/apps/shared/middleware/auth.go` 的 `JWTAuth` / `Permission` 完成；授权沿用 RBAC 权限码链路，登录前还包含 RSA 密钥交换与验证码。
 
 ## JWT：HS256、Manager、Pair 与 Store
 
@@ -77,7 +77,7 @@ sys_admin.id
 4. `grant_type=sms` 时检查 `captcha:sms:{phone}` 短信码（6 位数字）并按手机号解析账号；`/auth/send-sms` 在开发模式下会随响应返回 `code`。
 5. `svcadmin.Login` 检查 `enabled` / `is_locked`、bcrypt 密码、写 `sys_login_log`，再由 `GenerateTokenData` 更新 `login_ip`/`login_time` 并签发 `jwt.Pair`。
 
-> 注意：`NormalizeLogin` 的默认 `GrantType` 为 `"deafult"`（保留 PHP 拼写），因此默认登录请求不会触发图片验证码；需要开启验证码时前端须显式传 `grant_type: "default"`。
+> 注意：`NormalizeLogin` 的默认 `GrantType` 为 `"deafult"`（契约默认值），因此默认登录请求不会触发图片验证码；显式传 `grant_type=default` 时检查图片验证码。
 
 ## 相关章节
 

@@ -1,6 +1,10 @@
 # 3.2 源码获取与下载
 
-本节说明 `D:\Work\go` 工作区的目录布局、`backend/` 与共用前端模板的关系，以及 `go.work` / `go.mod` 的模块组织方式，帮助确认源码完整后再进入安装流程。
+本节给出 `madong-forge` 的源码获取地址、`D:\Work\go` 工作区的目录布局、`backend/` 与共用契约前端的关系，以及 `go.work` / `go.mod` 的模块组织方式，帮助确认源码完整后再进入安装流程。
+
+## 源码获取
+
+通过 `https://github.com/madong-code/madong-forge.git` 获取 `madong-forge` 源码。仓库中 `backend/` 是后端源码与运行目录，`template/*` 是共用契约前端（`template/admin`、`template/web`）。
 
 ## 工作区结构
 
@@ -11,19 +15,19 @@ D:\Work\go/
 ├── .tools/go/bin/          # 本机 Go 工具链
 ├── backend/                # 本手册覆盖的 Go 后端（module madong）
 ├── template/
-│   ├── admin/              # 共用 Vue Vben 管理端模板（含 dist 构建产物）
-│   └── web/                # 共用会员端模板
+│   ├── admin/              # 共用契约前端管理端（含 dist 构建产物）
+│   └── web/                # 共用契约前端会员端
 └── manual/                 # Docsify 手册目录
 ```
 
 | 目录 | 说明 |
 | --- | --- |
-| `backend/` | Madong Admin Go 移植版源码与运行目录，是安装与启动的工作目录 |
-| `template/admin` | 共用管理端前端模板；开发期 `cd ../template/admin && pnpm dev`，生产构建产物在 `template/admin/dist` 并由后端 `/admin` 提供 |
-| `template/web` | 共用会员端模板，配合 `apps/api` 的 `/adminapi/web/*` 接口 |
+| `backend/` | `madong-forge` 后端源码与运行目录，是安装与启动的工作目录 |
+| `template/admin` | 共用契约前端的管理端；开发期 `cd ../template/admin && pnpm dev`，生产构建产物在 `template/admin/dist` 并由后端 `/admin` 提供 |
+| `template/web` | 共用契约前端的会员端，配合 `apps/api` 的 `/adminapi/web/*` 接口 |
 | `.tools/go/bin` | 本机 Go 工具链路径，未加入系统 PATH 时需手动设置 |
 
-> 注意：本手册只覆盖 `backend`；`template/*` 作为共用前端模板，仅说明与后端静态服务、配置路径的衔接。
+> 注意：本手册只覆盖 `backend`；`template/*` 是共用契约前端（`template/admin`、`template/web`），仅说明与后端静态服务、配置路径的衔接。
 
 ## 模块与工作区文件
 
@@ -62,7 +66,7 @@ use (
 
 ## 与安装前端的衔接
 
-`backend/README.md` 记录 `/install` 向导使用共用 madong install 前端（`https://github.com/madong-code/install`），其构建产物已落盘在 `backend/public/install/`：
+`/install` 向导使用共用契约安装前端，其构建产物已落盘在 `backend/public/install/`：
 
 ```text
 backend/public/install/

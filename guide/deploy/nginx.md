@@ -1,6 +1,6 @@
 # 10.4 Nginx 配置
 
-本节给出将 Nginx 作为 Madong 后端（默认约定端口 `8500`）反向代理的示例配置，重点覆盖 `/admin/`、`/install/`、`/upload/`、`/adminapi/` 与 SSE 流式接口所需的关闭缓冲和长连接超时设置。
+本节给出将 Nginx 作为 `madong-forge` 后端（默认约定端口 `8500`）反向代理的示例配置，重点覆盖 `/admin/`、`/install/`、`/upload/`、`/adminapi/` 与 SSE 流式接口所需的关闭缓冲和长连接超时设置。
 
 ## 路由与代理策略
 

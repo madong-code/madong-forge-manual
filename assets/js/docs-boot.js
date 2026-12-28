@@ -1918,7 +1918,7 @@
 
 
 
-  var nameText = cfg.name || 'Madong 手册';
+  var nameText = cfg.name || 'madong-forge 手册';
 
 
 
@@ -3438,7 +3438,7 @@
 
 
 
-    title: 'Madong 后端开发手册',
+    title: 'madong-forge 后端开发手册',
 
 
 
@@ -3454,7 +3454,7 @@
 
 
 
-    copyright: '© 2026 Madong 极速开发框架 · 文档由 Docsify 驱动',
+    copyright: '© 2026 madong-forge 极速开发框架 · 文档由 Docsify 驱动',
 
 
 

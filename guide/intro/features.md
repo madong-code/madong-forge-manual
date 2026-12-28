@@ -17,7 +17,7 @@
 
 ## 通用 CRUD
 
-`backend/core/crud/crud.go` 与 `core/crud/formats.go` 复刻 PHP 版 `Crud` 基类的列表与写入协议：
+`backend/core/crud/crud.go` 与 `core/crud/formats.go` 提供通用列表与写入协议：
 
 | 能力 | 实现要点 |
 | --- | --- |
@@ -37,7 +37,7 @@
 | --- | --- | --- |
 | JWT 管理 | `core/foundation/jwt/jwt.go`、`store.go` | HS256，`{iss,id,client,jti,type,iat,exp,extra}`；`access`/`refresh` 成对签发，JTI 登记与黑名单缓存，支持 `Generate`/`Verify`/`Refresh`/`Logout`/`LogoutAll`/`Kickout`/`Sessions` |
 | 鉴权中间件 | `apps/shared/middleware/auth.go` 的 `JWTAuth` | 读取 `Authorization: Bearer <jwt>` 或 `?token=Bearer%20...`（SSE 使用），校验后写入请求上下文 |
-| 权限中间件 | `apps/shared/middleware/auth.go` 的 `Permission` | 替代 PHP casbin；`is_super=1` 放行，其余按 `sys_role_menu` → `sys_menu.code` 缓存 5 分钟的权限码集合校验；`Any` 控制 OR/AND |
+| 权限中间件 | `apps/shared/middleware/auth.go` 的 `Permission` | `is_super=1` 放行，其余按 `sys_role_menu` → `sys_menu.code` 缓存 5 分钟的权限码集合校验；`Any` 控制 OR/AND |
 | 操作日志 | `apps/shared/middleware/operatelog.go` 的 `OperateLog` | 与 `JWTAuth` 成组挂载到管理端路由 |
 | 响应配置 | `backend/.env` | `JWT_ISSUER=webman`、`JWT_ACCESS_TTL=7200`、`JWT_REFRESH_TTL=604800`、`JWT_LOGIN_MODE=multi`、`JWT_REDIS_PREFIX=jwt:` |
 
@@ -52,7 +52,7 @@
 
 ## SSE 事件流
 
-`backend/core/foundation/sse/sse.go` 输出与 PHP Sse 兼容的 `id:\nevent:\ndata:\n\n` 帧，事件名包括 `progress`、`completed`、`error`、`runtime_error`、`warning`、`heartbeat`、`retry`。当前使用 SSE 的场景：
+`backend/core/foundation/sse/sse.go` 输出 `id:\nevent:\ndata:\n\n` 帧，事件名包括 `progress`、`completed`、`error`、`runtime_error`、`warning`、`heartbeat`、`retry`。当前使用 SSE 的场景：
 
 | 场景 | 路由 / 实现 |
 | --- | --- |
@@ -72,7 +72,7 @@
 
 `backend/apps/commands/` 是纯命令中心，`config/`、`make/`、`metadata/`、`maintenance/`、`plugin/` 各组通过 `init()` 自注册到 `apps/commands/registry/`，由 `admin.New()` 挂载到框架。插件命令通过 `ApplyPluginExtensions()` 调用 `commands.RegisterPlugin` 注入同一注册表。
 
-`apps/commands/schedule.go` 读取 `sys_crontab` 中 `enabled=1` 的任务注册到框架 `schedule.Schedule`：PHP 的 6 段（秒在前）cron 规则被转换为 5 段表达式，`singleton=1` 时应用 `WithoutOverlapping()`，执行结果写入 `sys_crontab_log`。
+`apps/commands/schedule.go` 读取 `sys_crontab` 中 `enabled=1` 的任务注册到框架 `schedule.Schedule`：6 段（秒在前）规则由 `fiveFieldCron` 转为 5 段表达式，`singleton=1` 时应用 `WithoutOverlapping()`，执行结果写入 `sys_crontab_log`。
 
 ## 其他基础构件
 

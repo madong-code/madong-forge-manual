@@ -36,7 +36,7 @@
 `ServerMonitor(ctx)` 返回 `{cpu, memory, disk, php}`：
 
 - Windows 通过固定 PowerShell 命令（`Get-CimInstance Win32_Processor` 等，1500ms 超时）采集 CPU、内存与逻辑盘；Linux 读取 `/proc/cpuinfo`、`/proc/stat`（两次采样间隔 150ms 计算使用率）、`/proc/meminfo` 与 `df -h`。
-- `php` 段保留 PHP 字段名以兼容前端，但 `php_version` 实际为 `"Go " + runtime.Version()`，`loaded_extensions` 为 `goroutines=<n>; heap_alloc=<n>`，`memory_limit` 为 `"unlimited"`。
+- `php` 段为共用契约前端约定的运行信息字段，`php_version` 实际返回 Go 版本（`"Go " + runtime.Version()`），`loaded_extensions` 为 `goroutines=<n>; heap_alloc=<n>`，`memory_limit` 为 `"unlimited"`。
 - 指标不可用时降级为 0 或空数组，不导致端点失败。
 
 ## 缓存与 JWT 过期

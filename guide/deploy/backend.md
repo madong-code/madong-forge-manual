@@ -17,14 +17,14 @@
 
 | 步骤 | 命令 / 动作 | 目的 |
 | --- | --- | --- |
-| 1 | 定位 `ROOT`、`WORKSPACE`、`TPL_ADMIN="$WORKSPACE/template/admin"` | 确定 backend 与共用前端模板路径 |
+| 1 | 定位 `ROOT`、`WORKSPACE`、`TPL_ADMIN="$WORKSPACE/template/admin"` | 确定 backend 与共用契约前端路径 |
 | 2 | 检查 `go`；缺失时使用 `$WORKSPACE/.tools/go/bin` | 兼容本机工具链位置 |
-| 3 | 检查 `$TPL_ADMIN` 目录存在 | 没有前端模板就无法烘焙插件 Vue 页面 |
+| 3 | 检查 `$TPL_ADMIN` 目录存在 | 没有共用契约前端就无法烘焙插件 Vue 页面 |
 | 4 | `bash scripts/gen_plugin_imports.sh` | 扫描 `plugin/` Go 子模块中所有同时含 `config/plugin.json` 与 `register.go` 的包，生成 `backend/bootstrap/plugin_imports.go` |
 | 5 | `gofmt -w bootstrap/plugin_imports.go` | 格式化生成文件 |
 | 6 | 从 `MarkBaked(...)` 行提取插件 key 列表 `KEYS` | 供后续拷贝插件 Vue 与校验使用 |
 | 7 | `mkdir -p "$TPL_ADMIN/src/plugin" "$ROOT/public/admin"` | 准备插件前端目录与静态输出目录 |
-| 8 | 对每个 key：`cp -R "$ROOT/plugin/$key/resource/template/admin" "$TPL_ADMIN/src/plugin/$key"` | 把插件 Vue 页面拷入前端模板（先 `rm -rf` 旧副本） |
+| 8 | 对每个 key：`cp -R "$ROOT/plugin/$key/resource/template/admin" "$TPL_ADMIN/src/plugin/$key"` | 把插件 Vue 页面拷入共用契约前端（先 `rm -rf` 旧副本） |
 | 9 | `pnpm --dir "$TPL_ADMIN" build`；`rm -rf "$ROOT/public/admin"`；`cp -R "$TPL_ADMIN/dist" "$ROOT/public/admin"` | 构建前端并把产物写入 `backend/public/admin` |
 | 10 | `go build -o madong.exe .` | 生成自包含后端二进制 |
 | 11 | 校验每个插件的 `config/plugin.json`、`resource/database/migrations/`、`resource/data/menu/admin.json` 及 `public/admin/js/*.js` 中含 `../plugin/<key>/` | 确认插件页面确已烘焙进前端产物 |
@@ -78,7 +78,7 @@ release ready in <backend>:
 export MADONG_PLUGIN_MODE=binary
 ```
 
-`source` 模式会向 `template/admin/src/plugin` 等前端源模板部署插件资源并合并依赖；`binary` 模式跳过模板源部署，直接依赖已烘焙进 `public/admin` 的页面。`auto` 模式依据同级 `template/admin` 与 `template/web` 是否存在自动判断，见 `backend/core/plugin/mode.go`。
+`source` 模式会向 `template/admin/src/plugin` 等共用契约前端目录部署插件资源并合并依赖；`binary` 模式跳过前端资源部署，直接依赖已烘焙进 `public/admin` 的页面。`auto` 模式依据同级 `template/admin` 与 `template/web` 是否存在自动判断，见 `backend/core/plugin/mode.go`。
 
 ## 启动服务
 

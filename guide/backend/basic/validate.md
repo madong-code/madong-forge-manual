@@ -56,7 +56,7 @@ func (f *LoginInput) Rules() validation.Rules {
 }
 ```
 
-`ValidateLogin(ctx, in)` 调用 `validation.Validate(ctx, in)` 返回 `error`；`NormalizeLogin` 在未传值时将 `Type` 设为 `"admin"`、`GrantType` 设为 `"deafult"`（该拼写是 PHP 原版的默认值，只有显式传入 `grant_type=default` 时才检查图片验证码）。
+`ValidateLogin(ctx, in)` 调用 `validation.Validate(ctx, in)` 返回 `error`；`NormalizeLogin` 在未传值时将 `Type` 设为 `"admin"`、`GrantType` 设为 `"deafult"`（契约默认值，显式传 `grant_type=default` 时检查图片验证码）。
 
 > 提示：登录流程为 `r.BindInto(&in)` → `NormalizeLogin` → `ValidateLogin` → 验证码检查 → `svcadmin.Login`，见 `backend/apps/admin/handlers/auth/login.go`。
 

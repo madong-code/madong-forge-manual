@@ -1,10 +1,10 @@
 # 1.1 项目概述
 
-本节介绍 Madong Admin Go 移植版的定位、单租户边界、与共用前端模板的关系，以及相对 PHP/Webman 原版的主要差异；阅读后续章节前建议先了解这些前提。
+本节介绍 `madong-forge` 极速开发框架后端的定位、单租户边界、与共用契约前端的关系，以及核心设计边界；阅读后续章节前建议先了解这些前提。
 
 ## 项目定位
 
-`backend` 是 madong-admin PHP/Webman 平台的 Go 移植实现，Go module 名为 `madong`，兼容共用 `template/admin` Vue Vben 前端及约 315 个 `/adminapi/*` 接口契约。程序入口为 `backend/main.go`：
+`backend` 是 `madong-forge` 极速开发框架后端实现，Go module 名为 `madong`，与共用契约前端 `template/admin`、`template/web` 协作，提供约 315 个 `/adminapi/*` 接口契约。程序入口为 `backend/main.go`：
 
 ```go
 package main
@@ -38,34 +38,33 @@ func main() {
 - `backend/apps/install/services/install/meta.go` 的 `EditionInfo()` 返回 `edition: "standard"`、`saas_mode: false`。
 - `FrameworkInfo()` 中 `framework.supports_tenant` 为 `false`，`framework.name` 为 `madong-go`、`version` 为 `1.0.0`。
 - `backend/apps/admin/routes.go` 中 `GET /adminapi/auth/tenant-mode` 固定返回 404，使单租户登录页按「标准模式」处理，不出现租户选择器。
-- 数据库表结构中保留的 `platform` 相关注释仅为原版字段兼容，不提供多租户隔离逻辑。
+- 数据库表结构中保留的 `platform` 相关注释仅为字段命名预留，不提供多租户隔离逻辑。
 
-> 提示：所有业务查询默认作用于单一数据库（`.env` 中的 `DATABASE_URL`），不需要传递 `X-Tenant-Id` 做数据隔离；CORS 允许列表中保留了 `X-Tenant-Id` 头仅为兼容前端通用请求。
+> 提示：所有业务查询默认作用于单一数据库（`.env` 中的 `DATABASE_URL`），不需要传递 `X-Tenant-Id` 做数据隔离；CORS 允许列表中保留了 `X-Tenant-Id` 头仅为适配前端通用请求。
 
-## 与共用 template/admin 的关系
+## 与共用契约前端的关系
 
 工作区根目录 `D:\Work\go` 下并列放置 `backend/`、`template/admin/`、`template/web/`：
 
-- `template/admin` 是共用的 Vue Vben 管理端前端模板，开发期通过 `pnpm dev`（`VITE_NITRO_MOCK=false`）将 `/adminapi` 指向 `127.0.0.1:8500`；构建产物在 `template/admin/dist`，后端通过 `/admin` 提供静态服务。
-- `template/web` 是共用会员端模板，与 `apps/api` 的前台站点接口配套。
+- `template/admin` 是共用契约前端的 Vue Vben 管理端，开发期通过 `pnpm dev`（`VITE_NITRO_MOCK=false`）将 `/adminapi` 指向 `127.0.0.1:8500`；构建产物在 `template/admin/dist`，后端通过 `/admin` 提供静态服务。
+- `template/web` 是共用契约前端的会员端，与 `apps/api` 的前台站点接口配套。
 - `backend/public/admin` 与 `backend/public/install` 存放构建后的静态资源，用于脱离源码目录运行二进制。
-- `backend/config/app.json` 中的 `plugin.admin_template`、`plugin.web_template`、`lang.admin_locales`、`lang.web_locales` 指向上述模板目录，插件引擎可据此同步前端插件资源。
+- `backend/config/app.json` 中的 `plugin.admin_template`、`plugin.web_template`、`lang.admin_locales`、`lang.web_locales` 指向上述前端资源目录，插件引擎可据此同步前端插件资源。
 
-> 注意：本手册只覆盖 `backend` 后端实现，`template/*` 是共用前端模板，不包含前端开发章节。
+> 注意：本手册只覆盖 `backend` 后端实现，`template/*` 是共用契约前端（`template/admin`、`template/web`），不包含前端开发章节。
 
-## 与 PHP/Webman 版的差异
+## 核心设计边界
 
-| 维度 | PHP/Webman 版 | Go 移植版 |
-| --- | --- | --- |
-| 运行时 | PHP + Webman | Go 1.27 + `go.laravel.com` v0.3.0，`laravel.Run(bootstrap.Options())` |
-| 应用装配 | 框架配置 + 应用插件 | `backend/bootstrap/app.go` 以 `laravel.Package` 安装 `install`、`api`、`admin` 三个包 |
-| 分层结构 | `app/` 下 controller/service/dao/model/validate/schema | 四层：入口 / handlers / services / 数据与基础设施；不设 `dao/`、`schema/` 层 |
-| 插件加载 | 动态加载 PHP 插件 | 编译期注册：`plugin/<key>/register.go` + `bootstrap/plugin_imports.go`，由 `ApplyPluginExtensions()` 应用 |
-| 权限校验 | casbin | `middleware.Permission` 校验 `sys_role_menu` → `sys_menu.code` 权限码集合 |
-| 配置分层 | `config/*.php` | 内嵌 `config/app.json` < `config.local.json` < `MADONG_*` 环境变量；框架 DB/JWT/LOG 仍在 `.env` |
-| 市场授权配置 | `config/madong.php` | `sys_config` 表的 `madong` 行（`core/plugin/remote.go` 的 `LoadMarketConfig`/`SaveMarketConfig`），环境变量兜底 |
-| 响应封装 | `Json::success/fail`，大整数转字符串 | `core/foundation/envelope` 保持同协议，超过 15 位的 JSON 整数序列化为字符串 |
-| 安装流程 | PHP SSE 安装器 | `apps/install/services/install/install.go` 复刻 6 阶段 SSE 流程，最后写 `install.lock` |
+| 维度 | Go 实现事实 |
+| --- | --- |
+| 运行时与装配 | Go 1.27 + `go.laravel.com` v0.3.0，`laravel.Run(bootstrap.Options())`；`backend/bootstrap/app.go` 以 `laravel.Package` 安装 `install`、`api`、`admin` 三个包 |
+| 分层结构 | 四层：入口 / handlers / services / 数据与基础设施；不设 `dao/`、`schema/` 层 |
+| 插件加载 | 编译期注册：`plugin/<key>/register.go` + `bootstrap/plugin_imports.go`，由 `ApplyPluginExtensions()` 应用 |
+| 权限校验 | `middleware.Permission` 校验 `sys_role_menu` → `sys_menu.code` 权限码集合 |
+| 配置分层 | 内嵌 `config/app.json` < `config.local.json` < `MADONG_*` 环境变量；框架 DB/JWT/LOG 仍在 `.env` |
+| 市场授权配置 | `sys_config` 表的 `madong` 行（`core/plugin/remote.go` 的 `LoadMarketConfig`/`SaveMarketConfig`），环境变量兜底 |
+| 响应封装 | `core/foundation/envelope` 统一 `{"code":0,"msg":"...","data":...}`，超过 15 位的 JSON 整数序列化为字符串 |
+| 安装流程 | `apps/install/services/install/install.go` 提供 6 阶段 SSE 流程，最后写 `install.lock` |
 
 ## 阅读路径
 

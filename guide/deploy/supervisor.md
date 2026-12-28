@@ -8,7 +8,7 @@
 
 ```ini
 [Unit]
-Description=Madong Admin Go Backend
+Description=madong-forge Backend
 After=network-online.target mysql.service
 Wants=network-online.target
 
@@ -63,7 +63,7 @@ supervisorctl status madong
 
 `backend/apps/commands/schedule.go` 中的 `Schedule` 从 `sys_crontab` 读取 `enabled = 1` 的任务，按 `rule` 字段注册到框架调度器：
 
-- PHP 的 6 段（秒在前）cron 规则由 `fiveFieldCron` 去掉秒字段转为框架接受的 5 段表达式；不是 5 或 6 段的规则被跳过。
+- 6 段（秒在前）cron 规则由 `fiveFieldCron` 去掉秒字段转为框架接受的 5 段表达式；不是 5 或 6 段的规则被跳过。
 - 每条任务通过 `s.Call("crontab:"+title, ...).Cron(expression)` 注册，执行时调用 `runScheduledCrontab`：更新 `last_running_time`、通过 `ExecuteTarget(ctx, task.Target)` 执行目标、把结果与耗时写入 `sys_crontab_log`（日志文本截断到 3000 字符）。
 - `singleton = 1` 的任务额外调用 `job.WithoutOverlapping()`，避免上一轮未结束就被下一轮重入。
 

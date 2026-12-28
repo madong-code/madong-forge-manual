@@ -11,7 +11,7 @@ route.Handle("GET /install", spa)
 route.Handle("GET /install/{path...}", spa)
 ```
 
-静态资源来自 `backend/public/install/`（`index.html`、`config.json`、`assets/`、`favicon.ico`、`logo.png`），前端为共用 madong install 前端（`backend/README.md` 记录仓库 `https://github.com/madong-code/install`）。该前端通过匿名 `/adminapi/install/*` 接口驱动安装，主安装流使用 `EventSource`（GET），API 客户端也可 POST JSON。
+静态资源来自 `backend/public/install/`（`index.html`、`config.json`、`assets/`、`favicon.ico`、`logo.png`），为共用契约安装前端。该前端通过匿名 `/adminapi/install/*` 接口驱动安装，主安装流使用 `EventSource`（GET），API 客户端也可 POST JSON。
 
 ## 匿名接口清单
 
@@ -31,7 +31,7 @@ route.Handle("GET /install/{path...}", spa)
 
 ### 参数格式
 
-`DatabaseParams`、`AdminParams`、`redisParams`（`backend/apps/install/services/install/doc.go`）同时兼容三种提交形式，便于共用前端与 API 客户端对接：
+`DatabaseParams`、`AdminParams`、`redisParams`（`backend/apps/install/services/install/doc.go`）同时兼容三种提交形式，便于共用契约前端与 API 客户端对接：
 
 | 参数组 | 扁平键 | 嵌套对象 | 前缀键 |
 | --- | --- | --- | --- |

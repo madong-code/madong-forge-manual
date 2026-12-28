@@ -12,7 +12,7 @@ madong.exe, public/, config/, plugin/, storage/plugin/, .env
 
 因此下文所有 Dockerfile 与 compose 文件均为**示例，不是仓库内置文件**；部署前请按实际镜像仓库、密码策略与网络环境调整。
 
-> 注意：示例采用「先在构建机执行 `bash scripts/build-binary.sh` 生成 `madong.exe` 与 `public/admin`，再打包进运行时镜像」的方式。这样做的原因是构建脚本需要 `template/admin` 与 `pnpm` 来烘焙插件 Vue 页面，而二进制模式的目标镜像不需要 Go 工具链与 `template/`。
+> 注意：示例采用「先在构建机执行 `bash scripts/build-binary.sh` 生成 `madong.exe` 与 `public/admin`，再打包进运行时镜像」的方式。这样做的原因是构建脚本需要 `template/admin` 与 `pnpm` 来烘焙插件 Vue 页面，而二进制模式的目标镜像不需要 Go 工具链与共用契约前端 `template/`。
 
 ## 示例 Dockerfile
 
@@ -123,7 +123,7 @@ volumes:
 | `.env` | 容器进程环境优先于 `.env`；可在 compose 中挂载只读 `.env`，也可完全由 `environment` 提供。生产务必覆盖 `APP_DEBUG=false` 与独立 `JWT_SECRET` |
 | `DATABASE_URL` | 框架 MySQL 连接串，格式 `mysql://user:pass@host:3306/db`；与 `DB_*` 保持一致（见 `backend/apps/install/services/install/env.go`） |
 | 端口 `8500` | 容器内 `SERVER_HOST=0.0.0.0`、`SERVER_PORT=8500`，映射到宿主机 `8500:8500`；框架默认监听 `127.0.0.1:8000`，必须显式设置 |
-| `MADONG_PLUGIN_MODE=binary` | 容器内无 `template/admin` 与 `template/web`，显式指定二进制模式，避免依赖模板源部署 |
+| `MADONG_PLUGIN_MODE=binary` | 容器内无 `template/admin` 与 `template/web`，显式指定二进制模式，避免依赖共用契约前端部署 |
 | 上传与插件卷 | 挂载 `storage/app/public`（`/upload/*` 文件）与 `storage/plugin`（插件备份、安装标记、发布包）以保证持久化 |
 | 数据库迁移 | 容器启动前或发布步骤中执行一次 `./madong.exe migrate --force`（框架 `go.laravel.com/docs/deployment.md` 的 `--force` 用法），确保 `cache`、`cache_locks`、`jobs` 等表存在 |
 | 定时任务 | 容器内不内置 cron；可在宿主机系统 crontab 调用 `docker compose exec -T madong ./madong.exe schedule:run`，或另起一个运行相同镜像、入口为 `schedule:run` 的 sidecar 服务 |

@@ -9,7 +9,7 @@
 | `backend/apps/shared/models/system.go` | `Admin`、`AdminMain`、`Menu`、`Role`、`RoleMenu`、`RoleScopeDept`、`AdminRole`、`AdminPost`、`Dept`、`Post`、`Config`、`Dict`、`DictItem`、`Upload`、`LoginLog` | `sys_*` 系统表行结构体，使用 `db:"..."` 标签映射列 |
 | `backend/apps/shared/models/user.go` | `User`、`CurrentUser(ctx)` | 框架 `users` 表与 `go.laravel.com/auth` 身份接口 |
 | `backend/apps/shared/models/plugin.go` | `Plugin`、`PluginLog` | `sys_plugin`、`sys_plugin_log` |
-| `backend/apps/shared/models/timestamp.go` | `Timestamp` | Unix 秒 `bigint` 列，JSON 序列化为 Eloquent 风格 ISO-8601 |
+| `backend/apps/shared/models/timestamp.go` | `Timestamp` | Unix 秒 `bigint` 列，JSON 序列化为 ISO-8601 字符串 |
 
 ```go
 // backend/apps/shared/models/timestamp.go
@@ -61,7 +61,7 @@ func (a *Admin) IsSuperAdmin() bool { return a.IsSuper == 1 }
 
 ## 生成式目录与类型化枚举
 
-`backend/core/foundation/enums/catalog.go` 由 `.qoder/gen_enums.php` 从 PHP 参考枚举生成，提供 `Lookup(code)`（忽略大小写）与 `All()`（按编码排序）。目录包含 `common`、`content`、`member`、`plugin`、`review`、`system`、`terminal`、`web` 等分类，例如 `common.EnabledStatus` 的「启用/禁用」、`system.MenuType` 的「目录/菜单/按钮/接口」、`system.TaskScheduleCycle` 的 8 种周期。
+`backend/core/foundation/enums/catalog.go` 由契约目录生成，提供 `Lookup(code)`（忽略大小写）与 `All()`（按编码排序）。目录包含 `common`、`content`、`member`、`plugin`、`review`、`system`、`terminal`、`web` 等分类，例如 `common.EnabledStatus` 的「启用/禁用」、`system.MenuType` 的「目录/菜单/按钮/接口」、`system.TaskScheduleCycle` 的 8 种周期。
 
 `backend/apps/shared/enum/<category>/` 下同时提供类型化枚举，例如 `backend/apps/shared/enum/common/enabledstatus.go` 的 `EnabledStatus` 带 `Code()`、`Label()`、`Color()`、`Ext()`、`Option()` 方法；`/system/dict/options/by-type` 与 `/system/dict/enum/list` 读取目录与注册表，未知编码时回退 `sys_dict_item` 表。
 

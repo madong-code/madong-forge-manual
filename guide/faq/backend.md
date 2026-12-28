@@ -1,6 +1,6 @@
 # 11.2 后端问题
 
-本节列出 Madong Admin Go 移植版后端开发与运行中常见的真实问题，逐项给出源码依据、现象原因与处理方式。部署与运维相关问题见 [11.3 部署问题](deploy.md)。
+本节列出 `madong-forge` 后端开发与运行中常见的真实问题，逐项给出源码依据、现象原因与处理方式。部署与运维相关问题见 [11.3 部署问题](deploy.md)。
 
 ## JWT_SECRET 未配置导致启动 panic
 
@@ -10,7 +10,7 @@
 jwt: JWT_SECRET is empty; refusing to sign tokens with a blank secret
 ```
 
-**原因**：`backend/core/foundation/jwt/jwt.go` 的 `NewManager` 对空白密钥直接 `panic`（对应 PHP `JwtSecret::assertValid`）。`backend/.env` 中 `JWT_SECRET` 必须由部署环境或安装向导写入；`backend/apps/install/services/install/env.go` 的 `ensureJWTSecret` 还要求长度不少于 32 且不含 `please-change` 占位符才保留原值。
+**原因**：`backend/core/foundation/jwt/jwt.go` 的 `NewManager` 对空白密钥直接 `panic`。`backend/.env` 中 `JWT_SECRET` 必须由部署环境或安装向导写入；`backend/apps/install/services/install/env.go` 的 `ensureJWTSecret` 还要求长度不少于 32 且不含 `please-change` 占位符才保留原值。
 
 **处理**：
 
@@ -30,7 +30,7 @@ go run . jwt:secret --rotate
 
 **现象**：`/adminapi` 返回的 `id`、`dept_id` 等字段是字符串（例如 `"1930000000000000001"`），而不是 JSON 数字；前端JS 中如果按数字直接运算可能丢失精度。
 
-**原因**：`backend/core/foundation/snowflake/snowflake.go` 生成的 64 位时间有序 ID 在百年内保持 19 位十进制数字，超过 JavaScript `Number.MAX_SAFE_INTEGER`（`2^53 - 1`）。`backend/core/foundation/envelope/envelope.go` 的 `normalize` / `convert` 会把 `data` 中**长度超过 15 位且不含小数点或指数符号**的 `json.Number` 转为字符串，对应 PHP 的 `Json::convertLongNumbersToString`，键名保持不变。
+**原因**：`backend/core/foundation/snowflake/snowflake.go` 生成的 64 位时间有序 ID 在百年内保持 19 位十进制数字，超过 JavaScript `Number.MAX_SAFE_INTEGER`（`2^53 - 1`）。`backend/core/foundation/envelope/envelope.go` 的 `normalize` / `convert` 会把 `data` 中**长度超过 15 位且不含小数点或指数符号**的 `json.Number` 转为字符串，键名保持不变。
 
 **契约**：
 
@@ -47,7 +47,7 @@ go run . jwt:secret --rotate
 
 **现象**：修改了角色菜单或管理员权限后，接口在一段时间内仍按旧权限判定 401/403 或菜单不刷新。
 
-**原因**：`backend/apps/admin/services/admin/auth.go` 的 `PermissionCodes` 将权限码集合缓存在 `perm_codes_<adminID>`，TTL 为 `5*time.Minute`（对应 PHP casbin 策略缓存）。`backend/apps/shared/middleware/auth.go` 的 `Permission` 中间件直接读取该集合判断 `sys_menu.code`；`AdminPayload` 另有 `admin_user_<adminID>` 缓存（1 小时）。
+**原因**：`backend/apps/admin/services/admin/auth.go` 的 `PermissionCodes` 将权限码集合缓存在 `perm_codes_<adminID>`，TTL 为 `5*time.Minute`。`backend/apps/shared/middleware/auth.go` 的 `Permission` 中间件直接读取该集合判断 `sys_menu.code`；`AdminPayload` 另有 `admin_user_<adminID>` 缓存（1 小时）。
 
 **处理**：
 

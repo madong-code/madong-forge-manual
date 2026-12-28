@@ -1,6 +1,6 @@
 # 8.2 新增业务模块
 
-Madong Go 后端按**应用分组 + 四层架构**组织代码。新增业务模块时，应在 `backend/apps/admin/` 下按 `handlers/<resource>/`、`services/<domain>/`、`apps/shared/models/`、`apps/shared/enum/` 分层落位，并补齐路由、权限码与菜单种子。
+`madong-forge` 后端按**应用分组 + 四层架构**组织代码。新增业务模块时，应在 `backend/apps/admin/` 下按 `handlers/<resource>/`、`services/<domain>/`、`apps/shared/models/`、`apps/shared/enum/` 分层落位，并补齐路由、权限码与菜单种子。
 
 > 提示：本仓库没有 `dao/` 或 `schema/` 目录；服务层直接拥有查询，处理器层负责请求解析与响应封装。
 
@@ -78,7 +78,7 @@ route.Middleware(middleware.JWTAuth{}, middleware.OperateLog{}).Group(func(route
 })
 ```
 
-对于未在 `routes.go` 显式注册的 PHP 业务域端点，由 `backend/apps/admin/dispatch.go` 的 `Dispatch` 按方法 + 路径分发；该表由 `.qoder/gen_dispatch.php` 从 PHP 权限扫描生成，不应手工编辑。
+未在 `routes.go` 显式注册的通配请求由 `backend/apps/admin/dispatch.go` 的 `Dispatch` 按方法 + 路径分发；该文件是生成式通配分发表，由生成脚本维护，不应手工编辑。
 
 ## 步骤五：同步菜单与权限种子
 

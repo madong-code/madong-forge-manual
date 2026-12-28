@@ -1,6 +1,6 @@
 # 1.2 技术栈
 
-本节汇总 `backend/go.mod`、`backend/go.work`、`backend/.env` 中实际采用的 Go 依赖、数据库与缓存组件、前端模板体系及手册渲染方案，作为环境准备与依赖排查的依据。
+本节汇总 `madong-forge` 后端 `backend/go.mod`、`backend/go.work`、`backend/.env` 中实际采用的 Go 依赖、数据库与缓存组件、共用契约前端体系及手册渲染方案，作为环境准备与依赖排查的依据。
 
 ## 语言与核心框架
 
@@ -53,13 +53,13 @@
 
 | 组件 | 位置 | 说明 |
 | --- | --- | --- |
-| 管理端模板 | `template/admin` | Vue Vben Admin；开发期 `pnpm dev`，构建产物在 `template/admin/dist` |
-| 会员端模板 | `template/web` | 共用前台模板 |
+| 管理端共用契约前端 | `template/admin` | Vue Vben Admin；开发期 `pnpm dev`，构建产物在 `template/admin/dist` |
+| 会员端共用契约前端 | `template/web` | 与 `apps/api` 的前台站点接口配套 |
 | 管理端静态产物 | `backend/public/admin` | 由 `/admin`、`/_app.config.js`、`/js/*`、`/css/*` 提供服务 |
-| 安装前端产物 | `backend/public/install` | 共用 madong install 前端静态 SPA |
+| 安装前端产物 | `backend/public/install` | 安装向导静态 SPA |
 | 手册站点 | `manual/` | Docsify 静态文档站，直接读取 `.md` 源文件渲染，无需打包 |
 
-> 注意：本手册聚焦 `backend`，`template/*` 仅说明其静态产物与后端路由的衔接关系。
+> 注意：本手册聚焦 `backend`，`template/*` 是共用契约前端（`template/admin`、`template/web`），仅说明其静态产物与后端路由的衔接关系。
 
 ## 本机工具链路径
 

@@ -14,7 +14,7 @@ Web 终端位于 `backend/apps/admin/handlers/devtools/terminal/` 与 `backend/a
 | `GET` | `/terminal/config` | `terminal:config:read` | `Config` |
 | `POST` / `PUT` | `/terminal/config` | `terminal:config:update` | `SaveConfig` |
 
-`Exec` 与 `UpdateConfig` 是对应 PHP 控制器方法名的别名。
+`Exec` 与 `UpdateConfig` 保留兼容方法名别名。
 
 ## sys_config 固定 argv 白名单
 
@@ -29,7 +29,7 @@ Web 终端位于 `backend/apps/admin/handlers/devtools/terminal/` 与 `backend/a
 
 工作目录由 `Cwd` 模板解析：`{backend_root}` 为 `config.From(r).App.BasePath` 或 `os.Getwd()`，`{project_root}` 为其父目录；`install.admin` 与 `build.admin` 指向 `{project_root}/template/admin`。
 
-配置持久化在 `sys_config` 的 `group_code="terminal"`、`code="config"` 行，`defaultConfig()` 中 `Enabled: true`、`NpmPackageManager: "pnpm"`、`Timeout: 300`、`Whitelist` 为 catalog 全部键。`SaveConfig` 只允许把 catalog 中存在的键写入 `Whitelist`，`npm_package_manager` 必须在 `pmTemplates`（`npm`/`cnpm`/`pnpm`/`yarn`）内，因此配置写入无法授权新命令。旧的 PHP/Composer 白名单键会触发整表重置为默认白名单。
+配置持久化在 `sys_config` 的 `group_code="terminal"`、`code="config"` 行，`defaultConfig()` 中 `Enabled: true`、`NpmPackageManager: "pnpm"`、`Timeout: 300`、`Whitelist` 为 catalog 全部键。`SaveConfig` 只允许把 catalog 中存在的键写入 `Whitelist`，`npm_package_manager` 必须在 `pmTemplates`（`npm`/`cnpm`/`pnpm`/`yarn`）内，因此配置写入无法授权新命令。非法键触发整表重置为默认白名单。
 
 ## 5 分钟 execTimeout 与无 shell 插值
 

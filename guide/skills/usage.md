@@ -61,7 +61,7 @@ C:\Users\...\go\pkg\mod\go.laravel.com@v0.3.0\docs
 
 ## 后端实践以本仓库源码为准
 
-技能包描述的是 Laravel for Go 通用骨架的约定，而 Madong 是已有明确架构约束的 Go 移植版。两者的关键差异如下：
+技能包描述的是 Laravel for Go 通用骨架的约定，而 `madong-forge` 已有明确架构约束，技能包中的通用示例不可直接照搬。两者的关键差异如下：
 
 | 关注点 | 技能包通用示例 | 本仓库真实实现 |
 | --- | --- | --- |
@@ -69,7 +69,7 @@ C:\Users\...\go\pkg\mod\go.laravel.com@v0.3.0\docs
 | 认证方式 | `auth.Session[models.User]{}`、策略函数 | 后台无状态 API，使用 `Authorization: Bearer <jwt>`（SSE 用 `?token=`），见 `backend/apps/shared/middleware/auth.go` |
 | 权限实现 | `auth.Ability[models.User]` 策略 | `Permission` 中间件比对 `sys_role_menu → sys_menu.code` 权限码，缓存 5 分钟，见 `backend/apps/admin/services/admin/auth.go` |
 | 响应格式 | `web.JSON(...)` / `inertia.Render(...)` | `backend/core/foundation/envelope/envelope.go` 统一 `{"code":0,"msg":"...","data":...}`，超过 15 位的数字序列化为字符串 |
-| 前端来源 | `resources/js/` + Inertia + React + Vite Plus | 共用 `template/admin`（Vue Vben Admin），构建产物放在 `backend/public/admin` |
+| 前端来源 | `resources/js/` + Inertia + React + Vite Plus | 共用契约前端 `template/admin`（Vue Vben Admin），构建产物放在 `backend/public/admin` |
 | 队列 / 事件 | job、workflow、listener 注册清单 | `backend/apps/admin/jobs/jobs.go` 与 `backend/apps/admin/listeners/listeners.go` 目前为空切片，仅预留结构 |
 
 > 注意：不要把技能包示例代码中的 `app/models`、`app/actions`、`inertia.Render` 等当作本仓库已存在的包或 API。新增代码前先核对 `backend/AGENTS.md` 与同层源码；如与技能冲突，以本仓库源码与 `backend/scripts/check.sh` 的依赖边界校验为准。

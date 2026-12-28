@@ -41,7 +41,7 @@ BROADCAST_CONNECTION=log
 ```
 
 - 白名单 target 由 `backend/apps/commands/registry/registry.go` 维护，不接受 shell 字符串。
-- 系统运维侧的导出文件自毁使用 `backend/apps/admin/handlers/files/files.go` 中的 `time.AfterFunc(300*time.Second, ...)` 定时器，而非 PHP 版延迟队列任务。
+- 系统运维侧的导出文件自毁使用 `backend/apps/admin/handlers/files/files.go` 中的 `time.AfterFunc(300*time.Second, ...)` 定时器。
 - 站内消息未读数由前端 REST 轮询（见 [5.7 站内消息](message.md)）。
 
 ## 相关章节

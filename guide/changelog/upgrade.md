@@ -1,6 +1,6 @@
 # 12.2 升级指南
 
-本节说明升级 Madong Admin Go 移植版及 `go.laravel.com` 依赖的标准流程，覆盖 `go.mod` / `go.work` 与插件子模块、forward-only 迁移、菜单同步、插件升级与备份、配置覆盖层级以及 `scripts/check.sh` 校验。当前版本基线见 [12.1 版本记录](index.md)。
+本节说明升级 `madong-forge` 及 `go.laravel.com` 依赖的标准流程，覆盖 `go.mod` / `go.work` 与插件子模块、forward-only 迁移、菜单同步、插件升级与备份、配置覆盖层级以及 `scripts/check.sh` 校验。当前版本基线见 [12.1 版本记录](index.md)。
 
 ## 1. 升级前准备
 
@@ -74,7 +74,7 @@ bash .agents/skills/writing-laravel-go-apps/scripts/docs-path.sh
 ./madong.exe migrate --force
 ```
 
-> 提示：多服务器部署时只在一个节点或发布步骤执行迁移；框架会在迁移期间持有数据库锁，并发执行也只会让每条迁移跑一次（见 `go.laravel.com/docs/deployment.md`）。
+> 提示：多服务器部署时只在一个节点或发布步骤执行迁移；框架会在迁移过程中持有数据库锁，并发执行也只会让每条迁移跑一次（见 `go.laravel.com/docs/deployment.md`）。
 
 ## 4. 菜单同步：--sync 与 --full
 
@@ -108,7 +108,7 @@ go run . madong:migrate-web-menu --full
 2. **备份当前安装状态**：把安装标记写入 `storage/plugin/backup/<key>-<installed.Version>.json`。
 3. 执行插件待运行迁移与种子（`RunMigrations` / `RunInstallSQL`）。
 4. 刷新菜单与权限（`ClearPluginMenus` → `InsertPluginMenus`）。
-5. 更新前端模板（`CopyTemplates`）、合并插件依赖、更新安装标记并同步 `sys_plugin`。
+5. 更新插件前端资源（`CopyTemplates`）、合并插件依赖、更新安装标记并同步 `sys_plugin`。
 
 > 注意：插件 Go 代码属于编译期注册（`backend/core/plugin/extensions.go`「Windows cannot dlopen Go plugins」）。升级含新 Go 代码的插件时，必须重新运行 `bash scripts/gen_plugin_imports.sh` 并重建二进制，再重启服务；二进制模式还需运行 `bash scripts/build-binary.sh` 重新烘焙插件 Vue 页面。详见 [10.2 后端部署与二进制构建](../deploy/backend.md)。
 
@@ -127,8 +127,8 @@ go run . madong:migrate-web-menu --full
 | 插件模式 | `plugin.mode` | `MADONG_PLUGIN_MODE` |
 | 插件根目录 | `plugin.root` | `MADONG_PLUGIN_ROOT` |
 | 插件运行时目录 | `plugin.runtime` | `MADONG_PLUGIN_RUNTIME` |
-| 后台前端模板 | `plugin.admin_template` | `MADONG_PLUGIN_ADMIN_TEMPLATE` |
-| 前台前端模板 | `plugin.web_template` | `MADONG_PLUGIN_WEB_TEMPLATE` |
+| 后台共用契约前端 | `plugin.admin_template` | `MADONG_PLUGIN_ADMIN_TEMPLATE` |
+| 前台共用契约前端 | `plugin.web_template` | `MADONG_PLUGIN_WEB_TEMPLATE` |
 | 默认语言 | `lang.default` | `MADONG_LANG_DEFAULT` |
 | 语言列表 | `lang.locales` | `MADONG_LANG_LOCALES`（逗号分隔） |
 | 上传根目录 | `upload.root` | `MADONG_UPLOAD_ROOT` |

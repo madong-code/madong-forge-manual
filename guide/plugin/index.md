@@ -1,6 +1,6 @@
 # 7.1 插件开发总览
 
-Madong Admin Go 版的插件体系由两部分组成：**编译期扩展（Go 代码随主程序编译）** 与 **声明式安装生命周期（配置、SQL、菜单、前端模板随安装流程落盘）**。两者分工明确：Go 后端无法通过 `dlopen` 在 Windows 上动态加载插件，因此路由、命令、枚举、翻译等代码能力在编译期烘焙；数据库表、菜单、前端模板与 npm 依赖声明则通过 `core/plugin` 引擎按安装/卸载流程管理。
+`madong-forge` 的插件体系由两部分组成：**编译期扩展（Go 代码随主程序编译）** 与 **声明式安装生命周期（配置、SQL、菜单、插件前端资源随安装流程落盘）**。两者分工明确：Go 后端无法通过 `dlopen` 在 Windows 上动态加载插件，因此路由、命令、枚举、翻译等代码能力在编译期烘焙；数据库表、菜单、插件前端资源与 npm 依赖声明则通过 `core/plugin` 引擎按安装/卸载流程管理。
 
 ## 核心设计
 
@@ -9,11 +9,11 @@ Madong Admin Go 版的插件体系由两部分组成：**编译期扩展（Go �
 | 代码扩展 | 编译期 `init()` 注册 + 静态空白导入烘焙 | `backend/plugin/madong_demo/register.go`、`backend/bootstrap/plugin_imports.go`、`backend/core/plugin/extensions.go` |
 | 安装生命周期 | 声明式 `Install` / `Uninstall` / `Delete` / `Upgrade` + SSE 进度 | `backend/core/plugin/engine.go`、`backend/core/plugin/upgrade.go` |
 | 数据库与菜单 | 版本化 SQL 迁移 + JSON 种子 + `sys_menu` 注入 | `backend/core/plugin/migrations.go`、`backend/core/plugin/menus.go` |
-| 前端模板 | 源模式复制、隔离到 `storage/plugin/trash`；二进制模式跳过 | `backend/core/plugin/templates.go`、`backend/core/plugin/mode.go` |
+| 插件前端资源 | 源模式复制、隔离到 `storage/plugin/trash`；二进制模式跳过 | `backend/core/plugin/templates.go`、`backend/core/plugin/mode.go` |
 | 依赖声明 | 合并 `package.json` 声明，不执行下载 | `backend/core/plugin/deps.go`、`backend/core/plugin/registry.go` |
 | 命令行入口 | 命令中心 `madong-plugin:*` 组 | `backend/apps/commands/plugin/plugin.go` |
 
-> 提示：示例插件 `backend/plugin/madong_demo/` 是完整的参考实现，涵盖四层 Go 代码、迁移与种子、菜单、多语言、模板与编译期扩展注册，建议先通读该目录再开发新插件。
+> 提示：示例插件 `backend/plugin/madong_demo/` 是完整的参考实现，涵盖四层 Go 代码、迁移与种子、菜单、多语言、前端资源与编译期扩展注册，建议先通读该目录再开发新插件。
 
 ## 示例插件 madong_demo
 
@@ -45,7 +45,7 @@ Madong Admin Go 版的插件体系由两部分组成：**编译期扩展（Go �
 1. 按 [7.2 插件目录结构](directory.md) 准备 `config/`、`resource/`、`public/`、`internal/` 与 `register.go`。
 2. 按 [7.4 后端扩展注册](backend-plugin.md) 编写四层代码与 `register.go`，再运行 `scripts/gen_plugin_imports.sh` 烘焙插件包。
 3. 按 [7.5 插件数据库与菜单](database.md) 编写版本化 `*.up.sql` / `*.down.sql`、JSON 种子与 `resource/data/menu/admin.json`。
-4. 按 [7.6 前端模板与资源](frontend-plugin.md) 放置 `resource/template/{admin,web}` 与 `public/` 图标资源。
+4. 按 [7.6 共用契约前端与资源](frontend-plugin.md) 放置 `resource/template/{admin,web}` 与 `public/` 图标资源。
 5. 按 [7.3 安装与卸载生命周期](lifecycle.md) 或 [7.7 插件命令](command.md) 安装并验证。
 
 > 注意：`backend/AGENTS.md` 与 `backend/scripts/check.sh` 对插件施加了与主应用相同的架构边界检查，且禁止跨插件导入 `internal/` 包。插件间交互应通过 `core/plugin` 的注册表完成。

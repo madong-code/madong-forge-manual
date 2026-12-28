@@ -1,6 +1,6 @@
 # 8.5 测试指南
 
-`backend/` 的测试以 HTTP feature 测试为主，依托 `backend/tests/tests.go` 提供的测试客户端与真实测试数据库，并使用 `backend/tests/fixtures/golden/` 中的基线快照核对 PHP 版契约。
+`backend/` 的测试以 HTTP feature 测试为主，依托 `backend/tests/tests.go` 提供的测试客户端与真实测试数据库，并使用 `backend/tests/fixtures/golden/` 中的接口契约基线快照核对接口契约。
 
 ## 测试入口与目录
 
@@ -8,7 +8,7 @@
 | --- | --- |
 | `backend/tests/tests.go` | 公共测试客户端构造：`New`、`NewUnseeded`、`IsolatedDB` |
 | `backend/tests/feature/*_test.go` | HTTP feature 测试（`package feature_test`），按资源/主题组织，如 `auth_test.go`、`plugin_lifecycle_test.go`、`command_test.go` |
-| `backend/tests/fixtures/golden/` | PHP 版基线快照：`get_responses.json`、`route_contract.json`、`dict_enum_options.json` |
+| `backend/tests/fixtures/golden/` | 接口契约基线快照：`get_responses.json`、`route_contract.json`、`dict_enum_options.json` |
 | `backend/core/plugin/ignore_test.go`、`backend/apps/shared/middleware/lang_test.go` 等 | 单元测试 |
 
 常用命令（`backend/AGENTS.md`）：
@@ -85,9 +85,9 @@ func TestSeedersPopulateMadongData(t *testing.T) {
 
 > 注意：`backend/core/plugin/templates.go` 的 `renameDir` 在实现中包含用于 Windows 文件句柄重试的 `time.Sleep(250 * time.Millisecond)`，这是生产代码为兼容 Windows 的重试逻辑；测试代码中仍禁止使用 sleep 等待。
 
-## Golden 基线快照
+## 接口契约基线快照
 
-`backend/tests/fixtures/golden/` 保存从运行中的 `http://127.0.0.1:8500/adminapi` 采集的 PHP 版兼容基线：
+`backend/tests/fixtures/golden/` 保存从运行中的 `http://127.0.0.1:8500/adminapi` 采集的接口契约基线：
 
 | 文件 | 内容 |
 | --- | --- |
@@ -95,10 +95,10 @@ func TestSeedersPopulateMadongData(t *testing.T) {
 | `route_contract.json` | 路由契约基线 |
 | `dict_enum_options.json` | 字典与枚举选项基线 |
 
-采集与比对脚本位于 `.qoder/capture_golden.php` 与 `.qoder/compare_golden.php`；路由契约测试 `backend/tests/feature/route_contract_test.go` 校验 `install.API`、`api.API`、`admin.API` 注册无 ServeMux 冲突且仍覆盖 PHP 端点。
+路由契约测试 `backend/tests/feature/route_contract_test.go` 校验 `install.API`、`api.API`、`admin.API` 注册无 ServeMux 冲突且覆盖约定端点。
 
 ## 插件测试示例
 
-`backend/tests/feature/plugin_lifecycle_test.go` 中的 `writePluginFixture` 动态构造临时插件包（清单、迁移、种子、菜单、模板），`collectEvents` 收集 `coreplugin.Sender` 的事件名序列，用于验证安装/卸载的 SSE 事件契约；配合 `backend/tests/feature/plugin_demo_flow_test.go`、`plugin_binary_mode_test.go`、`plugin_batch_test.go` 覆盖源模式、二进制模式与批量流程。
+`backend/tests/feature/plugin_lifecycle_test.go` 中的 `writePluginFixture` 动态构造临时插件包（清单、迁移、种子、菜单、前端资源），`collectEvents` 收集 `coreplugin.Sender` 的事件名序列，用于验证安装/卸载的 SSE 事件契约；配合 `backend/tests/feature/plugin_demo_flow_test.go`、`plugin_binary_mode_test.go`、`plugin_batch_test.go` 覆盖源模式、二进制模式与批量流程。
 
 相关章节：[8.1 开发流程](index.md)、[8.4 编码规范与架构边界](code-style.md)、[7.3 安装与卸载生命周期](../plugin/lifecycle.md)。

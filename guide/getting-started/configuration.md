@@ -12,7 +12,7 @@
 3. MADONG_* 环境变量（最高优先级）
 ```
 
-`LoadFrom(base)` 先用 `loadEmbedded()` 载入默认 `Config`，再读取 `base/config.local.json`（若存在且 JSON 可解析）通过 `merge()` 合并非空字段，随后执行 `applyEnv(cfg)` 与 `normalize(cfg)`，最后缓存到 `current` 供 `config.Get()` 读取。相对路径由 `Config.Abs` 解析到 backend 根目录，模板路径由 `Config.ProjectPath` 解析（非 `binary` 模式且存在同级 `template` 目录时锚定到工作区根目录）。
+`LoadFrom(base)` 先用 `loadEmbedded()` 载入默认 `Config`，再读取 `base/config.local.json`（若存在且 JSON 可解析）通过 `merge()` 合并非空字段，随后执行 `applyEnv(cfg)` 与 `normalize(cfg)`，最后缓存到 `current` 供 `config.Get()` 读取。相对路径由 `Config.Abs` 解析到 backend 根目录，共用契约前端路径由 `Config.ProjectPath` 解析（非 `binary` 模式且存在同级 `template` 目录时锚定到工作区根目录）。
 
 > 提示：`config.local.json` 为可选文件，不在源码仓库中跟踪；适合本地覆盖路径而不改动 `config/app.json`。
 
@@ -53,8 +53,8 @@
 | `MADONG_PLUGIN_MODE` | `plugin.mode` | `auto` | 插件模式：`auto` / `source` / `binary`；`auto` 由 `core/plugin/mode.go` 检测同级 `template/admin` 与 `template/web` |
 | `MADONG_PLUGIN_ROOT` | `plugin.root` | `plugin` | 插件源码根目录 |
 | `MADONG_PLUGIN_RUNTIME` | `plugin.runtime` | `storage/plugin` | 插件运行时可写目录 |
-| `MADONG_PLUGIN_ADMIN_TEMPLATE` | `plugin.admin_template` | `template/admin/src/plugin` | 管理端前端插件模板目录 |
-| `MADONG_PLUGIN_WEB_TEMPLATE` | `plugin.web_template` | `template/web/app/plugin` | 会员端前端插件模板目录 |
+| `MADONG_PLUGIN_ADMIN_TEMPLATE` | `plugin.admin_template` | `template/admin/src/plugin` | 管理端共用契约前端的插件资源目录 |
+| `MADONG_PLUGIN_WEB_TEMPLATE` | `plugin.web_template` | `template/web/app/plugin` | 会员端共用契约前端的插件资源目录 |
 | `MADONG_LANG_DEFAULT` | `lang.default` | `zh_CN` | 默认语言；`core/lang.DefaultLocale()` 读取此值 |
 | `MADONG_LANG_LOCALES` | `lang.locales` | `["zh_CN", "en"]` | 逗号分隔的可用语言列表，例如 `MADONG_LANG_LOCALES=zh_CN,en` |
 | `MADONG_UPLOAD_ROOT` | `upload.root` | `storage/app/public` | 上传文件根目录 |

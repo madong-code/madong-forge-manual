@@ -129,7 +129,7 @@ func ApplyPluginExtensions() {
 2. `JWTAuth` + `OperateLog` 分组下的个人中心与 `/system/*` 管理端点；
 3. `/plugin/{rest...}`（`.Timeout(0)`）与 `/terminal/{rest...}`（`.Timeout(0)`）；
 4. `registerPluginRoutes(route)`：在兜底路由之前挂载 `GroupAdmin` 插件路由；
-5. `Match(..., "/{rest...}", Dispatch).Timeout(0)`：PHP 业务域兜底分发。
+5. `Match(..., "/{rest...}", Dispatch).Timeout(0)`：业务域兜底分发。
 
 `backend/apps/admin/plugin_routes.go` 为每条插件路由包上统一守卫链：`JWTAuth` →（若 `Permission != ""`）`Permission{Codes: []string{perm}}` → `OperateLog`，再按 `Method` 调用 `route.Get/Post/Put/Delete/Patch`。
 

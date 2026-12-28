@@ -54,9 +54,9 @@ resource/database/
 
 `NewInstalled(manifest)` 生成安装标记，`Save(p, key)` 以 `target + ".tmp"` 写入后 `os.Rename` 原子落盘，`RemoveInstalled` 在卸载第 90 步删除。
 
-`SetDependency(endpoint, statuses)` 调用 `refreshStatus()` 汇总 `dependency_status`：无任何记录为 `none`；存在 `failed` 为 `failed`；否则存在 `pending` 为 `pending`；其余为 `installed`。`ComposerStatuses` 因 Go 后端没有 composer 清单，所有声明均记为 `pending`。
+`SetDependency(endpoint, statuses)` 调用 `refreshStatus()` 汇总 `dependency_status`：无任何记录为 `none`；存在 `failed` 为 `failed`；否则存在 `pending` 为 `pending`；其余为 `installed`。
 
-`LoadInstalled` 返回的 `Installed` 还携带 `TemplatesPending` 与 `AddedDependencies`：`TemplatesPending == true` 时再次 `Install` 会进入进度 2 的模板重部署自愈流程。
+`LoadInstalled` 返回的 `Installed` 还携带 `TemplatesPending` 与 `AddedDependencies`：`TemplatesPending == true` 时再次 `Install` 会进入进度 2 的前端资源重部署自愈流程。
 
 ### dependency-usage.json（core/plugin/registry.go）
 
@@ -81,4 +81,4 @@ resource/database/
 | `sys_plugin` | `engine.go` 的 `upsertSysPlugin` | 市场与展示信息；卸载时仅置空 `installed_at` |
 | `sys_plugin_log` | `release.go` 的 `logPluginAction` | 记录 `install` / `uninstall` / `publish` 动作 |
 
-完整安装顺序见 [7.3 安装与卸载生命周期](lifecycle.md)，模板与依赖声明见 [7.6 前端模板与资源](frontend-plugin.md)。
+完整安装顺序见 [7.3 安装与卸载生命周期](lifecycle.md)，前端资源与依赖声明见 [7.6 共用契约前端与资源](frontend-plugin.md)。

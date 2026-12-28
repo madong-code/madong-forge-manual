@@ -6,4 +6,4 @@
 4. **新增文件登记导航**：新增 `.md` 后必须在本手册 `_sidebar.md` 加链接，否则不出现在菜单；如需顶部入口再加 `_navbar.md`；新增章节同步更新 `home.md` 导航表。
 5. **不改写既有正文**：仅追加或调整目录与导航时，既有正文保持原样；代码变更导致的文档更新按实际行为同步。
 6. **命名规范**：`kebab-case` 文件名；章节目录与 `_sidebar.md` 编号保持一致（`intro/`、`getting-started/`、`install/`、`backend/basic/`、`backend/advanced/`、`backend/mcp/`、`plugin/`、`dev-guide/`、`skills/`、`deploy/`、`faq/`、`changelog/`）。
-7. **范围约束**：仅维护 `backend` 部分文档；`template/*` 为共用前端模板，不纳入本手册；不引入社区门户或多手册注册表。
+7. **范围约束**：仅维护 `backend` 部分文档；`template/*` 为共用契约前端，不纳入本手册；不引入社区门户或多手册注册表。

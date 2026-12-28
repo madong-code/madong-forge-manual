@@ -67,9 +67,9 @@ func Options(r *web.Request) *web.Response {
 
 ## 响应形态
 
-成功响应默认消息 `操作成功`；多数兼容 PHP 的端点显式传 `"ok"` 以对齐前端文案。列表使用 `envelope.List(items, total, page, limit)` 输出 `{"items","total","page","limit"}`。
+成功响应默认消息 `操作成功`；多数端点传 `"ok"` 以对齐共用契约前端文案。列表使用 `envelope.List(items, total, page, limit)` 输出 `{"items","total","page","limit"}`。
 
-> 提示：控制器中常见的 `envelope.SuccessMsg("ok", []any{})` 对应 PHP 的 `Json::success('ok', [])`，不是空响应；错误则通过 `envelope.Fail(err)` 以 HTTP 200 + `code:-1` 返回，401/403 使用 `FailCode`。
+> 提示：`envelope.SuccessMsg("ok", []any{})` 是成功响应，默认文案「操作成功」，多数端点传 `"ok"` 对齐共用契约前端；错误则通过 `envelope.Fail(err)` 以 HTTP 200 + `code:-1` 返回，401/403 使用 `FailCode`。
 
 ## 相关章节
 

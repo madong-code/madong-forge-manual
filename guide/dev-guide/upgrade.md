@@ -66,7 +66,7 @@ backend/database/migrations/
 1. 进度 10：把当前 `config/installed.json` 备份到 `backend/storage/plugin/backup/{key}-{installed.Version}.json`；
 2. 进度 40：`RunMigrations`（或遗留 `RunInstallSQL`）执行新增迁移与种子；
 3. 进度 60：`ClearPluginMenus` + `InsertPluginMenus` 刷新菜单与权限码；
-4. 进度 75：`CopyTemplates` 更新前端模板（二进制模式跳过）；
+4. 进度 75：`CopyTemplates` 更新插件前端资源（二进制模式跳过）；
 5. 进度 85：`mergeDependencies` 合并依赖声明、保存新 `installed.json`、`upsertSysPlugin` 刷新 `sys_plugin`；
 6. 发送 `completed` 事件，返回 `{plugin, from_version, version}`。
 

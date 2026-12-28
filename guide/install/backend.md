@@ -51,7 +51,7 @@ go run . route:list
 go run . serve --port 8500
 ```
 
-> 注意：`go.laravel.com` 默认监听 `127.0.0.1:8000`，需在 `.env` 中设置 `SERVER_PORT=8500` 或启动命令带 `--port 8500` 才能与 `APP_URL` 及共用前端代理一致。
+> 注意：`go.laravel.com` 默认监听 `127.0.0.1:8000`，需在 `.env` 中设置 `SERVER_PORT=8500` 或启动命令带 `--port 8500` 才能与 `APP_URL` 及共用契约前端代理一致。
 
 启动后访问：
 

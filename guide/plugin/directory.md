@@ -1,6 +1,6 @@
 # 7.2 插件目录结构
 
-插件包位于 `backend/plugin/{key}/`，由 `core/plugin/paths.go` 统一解析路径。新布局优先，PHP 遗留的扁平路径（如根目录 `plugin.json`、`app/database/install.sql`、`menu/admin.json`）仅作为读取回退保留。
+插件包位于 `backend/plugin/{key}/`，由 `core/plugin/paths.go` 统一解析路径。新布局优先；同时兼容根目录 `plugin.json`、`install.sql`、`menu/admin.json` 等扁平路径。
 
 ## 完整目录树
 
@@ -27,7 +27,7 @@ backend/plugin/{key}/
 │       ├── admin/
 │       │   ├── api/madong_demo.ts
 │       │   └── views/madong_demo/index.vue
-│       └── web/                                # 前台模板（可选）
+│       └── web/                                # 前台前端资源（可选）
 ├── public/
 │   ├── icon.png
 │   └── cover.png
@@ -85,7 +85,7 @@ backend/plugin/{key}/
 | `type` | string | 必须以 `madong` 开头，为空默认 `madong:app` |
 | `icon` / `cover` | string | 图标与封面 |
 | `support_app` | json.RawMessage | 支持数组、单字符串或逗号分隔字符串；归一化后用于依赖插件检查 |
-| `require.composer` / `require.plugins` | map / []string | Composer 声明与依赖插件列表 |
+| `require.plugins` | []string | 依赖插件列表 |
 | `npm_require.admin` / `.web` / `.common` | map | 前端 npm 依赖声明 |
 | `uninstall.drop_tables` | bool | 卸载时是否执行迁移回滚 |
 | `uninstall.remove_dependencies` | bool | 卸载时是否移除依赖声明 |
@@ -101,8 +101,8 @@ backend/plugin/{key}/
 | `name` / `version` | 插件标识与安装版本 |
 | `installed_at` | `Y-m-d H:i:s` 格式安装时间 |
 | `status` | `"installed"` |
-| `templates_pending` | 模板落盘文件数校验失败时的自愈标记 |
-| `dependencies` | 按 `composer` / `admin` / `web` 分组的包状态（`pending` / `installed` / `existing` / `failed`） |
+| `templates_pending` | 前端资源落盘文件数校验失败时的自愈标记 |
+| `dependencies` | 按 `admin` / `web` 等端点分组的包状态（`pending` / `installed` / `existing` / `failed`） |
 | `added_dependencies` | 本插件新增的包名列表，卸载时用于清理 |
 | `dependency_status` | 汇总状态：`none` / `installed` / `pending` / `failed`（`failed` 优先于 `pending`） |
 | `dependency_updated_at` | 依赖状态更新时间 |

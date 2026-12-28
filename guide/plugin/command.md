@@ -1,6 +1,6 @@
 # 7.7 插件命令
 
-插件生命周期命令集中在 `backend/apps/commands/plugin/plugin.go`，与 PHP `app/command/plugin` 分组对齐。这些命令在 `init()` 中通过 `registry.Register(registry.Entry{Source: "framework", CLI: c})` 注册到命令中心；同一文件还注册了 3 个进程内白名单目标（`madong-plugin:list`、`madong-plugin:migrate`、`madong-plugin:install-deps`），供 crontab 等内部调用。
+插件生命周期命令集中在 `backend/apps/commands/plugin/plugin.go`。这些命令在 `init()` 中通过 `registry.Register(registry.Entry{Source: "framework", CLI: c})` 注册到命令中心；同一文件还注册了 3 个进程内白名单目标（`madong-plugin:list`、`madong-plugin:migrate`、`madong-plugin:install-deps`），供 crontab 等内部调用。
 
 ## 命令清单
 
@@ -15,7 +15,7 @@
 
 > 提示：运行命令可使用 `laravel <command>`；若系统未安装 `laravel` CLI，可在 `backend/` 下运行 `go run . <command>`（见 `backend/AGENTS.md`）。
 
-## CLI 与进程内目标对照
+## CLI 与进程内目标
 
 `backend/apps/commands/plugin/plugin.go` 的 `init()` 同时注册：
 

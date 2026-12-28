@@ -1,6 +1,6 @@
 # 4.9 路由与分发
 
-路由体系由 `backend/bootstrap/app.go` 的 `APIPrefix: "/adminapi"` 统一起点，按 `install` → `api` → `admin` 的顺序注册包，再通过显式路由、编译期插件路由与生成式通配分发表覆盖 315 个 PHP 端点契约。
+路由体系由 `backend/bootstrap/app.go` 的 `APIPrefix: "/adminapi"` 统一起点，按 `install` → `api` → `admin` 的顺序注册包，再通过显式路由、编译期插件路由与生成式通配分发表覆盖共用契约前端的接口集合。
 
 ## 启动装配
 
@@ -41,7 +41,7 @@ func Options() laravel.Options {
 
 ## dispatch.go：生成式通配分发
 
-`backend/apps/admin/dispatch.go` 由 `.qoder/gen_dispatch.php` 生成，包含 `domainTargets` 表（约 150 条），每条记录含 `method`、`segments []string`、`perm`、`handler`：
+`backend/apps/admin/dispatch.go` 由生成脚本维护，不应手工编辑，包含 `domainTargets` 表（约 150 条），每条记录含 `method`、`segments []string`、`perm`、`handler`：
 
 ```go
 type routeTarget struct {

@@ -1,6 +1,6 @@
 # 10.3 前端静态资源
 
-本节说明 Madong 后台与安装向导的静态 SPA 如何由 Go 后端提供，包括 `/admin/*`、`/install/*`、`/upload/*` 的路由归属、`shared.SPAHandler` 与 `ServeWithGzip` 的行为，以及 `template/*` 共用模板与 `public/` 构建产物的关系。
+本节说明 `madong-forge` 后台与安装向导的静态 SPA 如何由 Go 后端提供，包括 `/admin/*`、`/install/*`、`/upload/*` 的路由归属、`shared.SPAHandler` 与 `ServeWithGzip` 的行为，以及 `template/*` 共用契约前端与 `public/` 构建产物的关系。
 
 ## 静态路由映射
 
@@ -53,16 +53,16 @@
 
 > 注意：上传目录默认是 `backend/storage/app/public`（`backend/config/app.json` 的 `upload.root`，可由 `MADONG_UPLOAD_ROOT` 覆盖）。部署时该目录必须可写并做持久化，否则重启或重新发布后已上传文件会丢失。
 
-## template/* 与 public/* 的关系
+## 共用契约前端 template/* 与 public/* 的关系
 
 | 目录 | 角色 | 部署时需要吗 |
 | --- | --- | --- |
-| `template/admin` | Vue Vben Admin 共用前端源码（`../template/admin`，含 `src/plugin`、`dist`） | 源码模式与构建机需要；二进制模式运行时不需要 |
-| `template/web` | 共用前台模板，`Paths.Mode()` 的 `auto` 检测会看它是否存在 | 源码模式按需；二进制模式不需要 |
+| `template/admin` | Vue Vben Admin 共用契约前端（`../template/admin`，含 `src/plugin`、`dist`） | 源码模式与构建机需要；二进制模式运行时不需要 |
+| `template/web` | 共用契约前端（前台），`Paths.Mode()` 的 `auto` 检测会看它是否存在 | 源码模式按需；二进制模式不需要 |
 | `backend/public/admin` | `pnpm --dir ../template/admin build` 后的 `dist` 拷贝，由 `/admin/*` 提供 | 必需 |
 | `backend/public/install` | 共用 madong install 前端静态 SPA，由 `/install/*` 提供 | 必需 |
 
-`backend/config/app.json` 中的模板路径配置：
+`backend/config/app.json` 中的共用契约前端路径配置：
 
 ```json
 {

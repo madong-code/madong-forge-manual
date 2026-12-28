@@ -26,7 +26,7 @@ window.DocsifyGate = {
   hash: 'ccfbd727fd6330febbf171c61290af25c34addca37fd2e9f8ac153dd5c308f2d',
   ttlDays: 30,
   storageKey: 'madong.docs.gate',
-  title: 'Madong 后端开发手册',
+  title: 'madong-forge 后端开发手册',
   tip: '请输入访问密钥后继续',
   defaultAccess: 'public',
 

@@ -11,7 +11,7 @@
 | `backend/apps/admin/admin.go` | `Admin` 实现 `laravel.Package`；`Register` 挂载 API、Web、中间件、视图、翻译、迁移、种子、监听器、任务、服务、命令与调度 |
 | `backend/apps/admin/routes.go` | 注册认证、个人中心、RBAC、系统管理、插件、终端等路由及 `JWTAuth` / `OperateLog` / `Permission` 分组 |
 | `backend/apps/admin/web.go` | `/` JSON 探针、`/admin` SPA、`/_app.config.js`、`/js/*`、`/css/*`、`/upload/*` 文件访问、Logo/favicon 与 CORS 预检 |
-| `backend/apps/admin/dispatch.go` | 由 `.qoder/gen_dispatch.php` 生成的兜底分发表，覆盖内容、会员、运维、开发工具、前台等剩余接口与权限码 |
+| `backend/apps/admin/dispatch.go` | 兜底分发表，覆盖内容、会员、运维、开发工具、前台等剩余接口与权限码 |
 | `backend/apps/admin/plugin_routes.go` | `registerPluginRoutes` 在兜底路由前挂载 `core/plugin` 的 `GroupAdmin` 编译期插件路由 |
 | `backend/apps/admin/handlers/<resource>/` | 资源化表现层，标准动作为 `Index`/`Show`/`Create`/`Store`/`Edit`/`Update`/`Destroy` |
 | `backend/apps/admin/services/<domain>/` | 业务编排与 `db.Table` 查询，如 `services/admin`、`services/web`、`services/devtools/terminal` |
@@ -50,7 +50,7 @@
 
 | 关键文件 / 目录 | 职责 |
 | --- | --- |
-| `backend/apps/commands/commands.go` | facade 文件，按 PHP `app/command` 风格导入 `config`、`maintenance`、`make`、`metadata`、`plugin` 分组，并别名导出 `registry` 的 `Register`、`RegisterCLI`、`RegisterCommand`、`RegisterPlugin`、`Commands`、`ExecuteTarget` 等 |
+| `backend/apps/commands/commands.go` | facade 文件，按功能分组导入 `config`、`maintenance`、`make`、`metadata`、`plugin`，并别名导出 `registry` 的 `Register`、`RegisterCLI`、`RegisterCommand`、`RegisterPlugin`、`Commands`、`ExecuteTarget` 等 |
 | `backend/apps/commands/schedule.go` | `Schedule` 读取 `sys_crontab`，把 6 段 cron 转为 5 段并注册到 `schedule.Schedule`，结果写入 `sys_crontab_log` |
 | `backend/apps/commands/registry/` | 共享注册表（CLI 与进程内白名单目标，应用与插件均可注册） |
 | `backend/apps/commands/internal/cmdutil/` | 命令分组共享小工具 |

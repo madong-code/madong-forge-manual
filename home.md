@@ -1,6 +1,6 @@
-# Madong 后端开发手册
+# madong-forge 后端开发手册
 
-本手册覆盖 **backend** 部分的源码架构、开发、扩展与部署说明。`template/*`（`template/admin`、`template/web`）为共用前端模板，不在本手册范围内。文档基于 `backend/` 真实源码编写，示例命令与字段均可在源码中定位。
+本手册覆盖 **backend** 部分的源码架构、开发、扩展与部署说明。`template/*`（`template/admin`、`template/web`）为共用契约前端，不在本手册范围内。文档基于 `backend/` 真实源码编写，示例命令与字段均可在源码中定位。
 
 ## 一、文档导航
 
@@ -12,7 +12,7 @@
 | 04 | 基础功能 | 控制器、服务层、模型与枚举、校验、查询协议、权限、中间件、路由、CRUD、缓存、日志 | [进入](guide/backend/basic/index.md) |
 | 05 | 高级功能 | 命令行、定时任务、Web 终端、SSE、文件上传、站内消息、队列与事件现状、运维监控 | [进入](guide/backend/advanced/index.md) |
 | 06 | MCP 工具 | 当前实现现状、预留菜单与权限、接入规划 | [进入](guide/backend/mcp/index.md) |
-| 07 | 插件开发 | 目录结构、安装卸载生命周期、扩展注册、数据库与菜单、前端模板、插件命令 | [进入](guide/plugin/index.md) |
+| 07 | 插件开发 | 目录结构、安装卸载生命周期、扩展注册、数据库与菜单、共用契约前端与资源、插件命令 | [进入](guide/plugin/index.md) |
 | 08 | 二开指南 | 开发流程、新增业务模块、代码生成、编码规范、测试、升级与合并 | [进入](guide/dev-guide/index.md) |
 | 09 | Skills | `.agents/skills` 技能包目录、使用方式与自定义编写 | [进入](guide/skills/index.md) |
 | 10 | 部署 | 部署总览、二进制构建、静态资源、Nginx、进程守护与定时任务、Docker 说明 | [进入](guide/deploy/index.md) |

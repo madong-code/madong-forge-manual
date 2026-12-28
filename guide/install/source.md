@@ -27,7 +27,44 @@ D:\Work\go/
 | `template/web` | 共用契约前端的会员端，配合 `apps/api` 的 `/adminapi/web/*` 接口 |
 | `.tools/go/bin` | 本机 Go 工具链路径，未加入系统 PATH 时需手动设置 |
 
-> 注意：本手册只覆盖 `backend`；`template/*` 是共用契约前端（`template/admin`、`template/web`），仅说明与后端静态服务、配置路径的衔接。
+> 注意：本手册只覆盖 `backend`；`template/*` 是共用契约前端（`template/admin`、`template/web`），仅说明与后端静态服务、配置路径的衔接。若只下载了 `madong-forge` 后端源码而没有 `template/*`，可用下面的 `madong-download:template` 命令一键补齐。
+
+## 前端模板下载（PHP `madong-download:template` 移植）
+
+Go 后端在 `backend/apps/commands/install/template_download.go` 移植了 PHP `app/command/install/DownloadCommand.php` 与 `config/install.php` 的下载配置，命令名保持 `madong-download:template`，同时注册为 CLI 与 crontab 进程内白名单 target。默认在工作区根目录（即 `backend/` 的上一级，可用 `MADONG_WORKSPACE_ROOT` 覆盖）落盘：
+
+| 模板 | 默认仓库（GitHub） | 落地目录 |
+| --- | --- | --- |
+| `single`（默认 admin 来源） | `https://github.com/madong-code/madong-single.git` | `template/admin` |
+| `aura`（可选 admin 来源） | `https://github.com/madong-code/madong-aura.git` | `template/admin` |
+| `web` | `https://github.com/madong-code/web-nuxt.git` | `template/web` |
+| `skills`（可选） | `https://github.com/madong-code/madong-admin-saas-skills.git` | `skills` |
+
+```bash
+cd backend
+bash scripts/cli.sh madong-download:template              # 下载 admin + web
+bash scripts/cli.sh madong-download:template --admin      # 仅 admin
+bash scripts/cli.sh madong-download:template --web -s     # web + skills
+bash scripts/cli.sh madong-download:template --admin-variant=aura --mirror=gitee
+bash scripts/cli.sh madong-download:template --method=zip --branch=main --force
+bash scripts/cli.sh madong-download:template --admin --repo=file:///path/to/local.git
+```
+
+| 参数 | 说明 |
+| --- | --- |
+| `--admin` / `-a`、`--web` / `-w` | 只下载指定端；均不传时下载 admin + web |
+| `--skills` / `-s` | 附加下载 skills 模板 |
+| `--admin-variant` | `single`（默认）或 `aura`，两者统一重命名落到 `template/admin` |
+| `--mirror` | `github`（默认）、`gitee`、`gitcode`；国内镜像强制绕过代理直连 |
+| `--method` | `git`（默认，保留 `.git` 便于 `git pull` 更新）或 `zip`（下载归档并剥掉顶层目录，不含 `.git`） |
+| `--branch` / `-b` | 分支，默认 `main` |
+| `--force` / `-f` | 目标目录已存在时强制更新（默认跳过） |
+| `--repo` | 单目标仓库地址覆盖，便于离线镜像/本地仓库验证 |
+
+下载方式与 PHP 一致：
+- `git`：目标已是带 `origin` 的有效仓库时执行 `git pull origin <branch>`；否则先克隆到 `.template-tmp/`，再替换目标目录，避免半成品落盘。
+- `zip`：按镜像归档模板生成地址（`github.com/{path}/archive/refs/heads/{branch}.zip` 等），用 `net/http` 下载后安全解压（剥离顶层目录、拒绝 `..` 穿越）；`gitee`/`gitcode` 强制直连。
+- 补丁：与 PHP `patchDownloadedTemplate` 一致，修正 `tooling/node-utils`、`internal/node-utils` 的 `node ./scripts/build.mjs` → `pnpm exec tsdown`、根目录 `lefthook install` 追加 `|| exit 0`，web 模板改为 `nuxi generate && node scripts/ensure-index.mjs` 并生成 `scripts/ensure-index.mjs`。
 
 ## 模块与工作区文件
 
@@ -84,7 +121,8 @@ backend/public/install/
 
 | 产物 | 生成方式 | 说明 |
 | --- | --- | --- |
-| `backend/madong.exe` | `go build -o madong.exe .` | 直接编译的主程序，需配合同目录 `.env`、`public/`、`storage/` |
+| `backend/madong.exe` | `bash scripts/build-binary.sh` 中的 `go build -o madong.exe .` | 仅发布产物；可执行文件名由 `-o` 控制，与 Go `module` 名无关；需配合同目录 `.env`、`public/`、`storage/` |
+| 开发命令入口 | `bash scripts/cli.sh <command>` | 自动发现插件并运行 `go run . "$@"`，自动识别 `../.tools/go/bin/go`，无需预先构建 `madong.exe` |
 | 自包含发布包 | `bash scripts/build-binary.sh` | 扫描插件包生成 `bootstrap/plugin_imports.go`，同步插件前端资源到 `template/admin/src/plugin`，执行 `pnpm --dir ../template/admin build`，把产物打进 `backend/public/admin` 并构建二进制 |
 | 插件导入清单 | `bash scripts/gen_plugin_imports.sh` | 生成 `backend/bootstrap/plugin_imports.go`（勿手工编辑） |
 

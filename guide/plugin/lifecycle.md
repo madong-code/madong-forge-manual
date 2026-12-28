@@ -86,4 +86,18 @@
 
 HTTP 层还提供 `GET /plugin/{key}/upgrade-logs`（`backend/apps/admin/handlers/plugin/dispatch.go`，权限码 `plugin:market:upgrade-logs`）。
 
+## 同步源、导出与批量操作
+
+`backend/core/plugin/batch.go` 把单插件生命周期扩展为批量能力，HTTP 层位于 `backend/apps/admin/handlers/plugin/batch.go`，CLI 位于 `backend/apps/commands/plugin/batch.go`（详见 [7.7 插件命令](command.md)）：
+
+| 操作 | 后台端点（`/adminapi` 前缀） | 权限码 | 说明 |
+| --- | --- | --- | --- |
+| 同步源 | `POST /plugin/sync` | `plugin:market:install` | `SyncSource` 调用 `SyncPlugins` 把本地清单同步到 `sys_plugin`，可传 `keys` 限定 |
+| 导出单插件 zip | `GET /plugin/{key}/export` | `plugin:market:download` | `ExportZip` → `BuildZip`，直接返回 `application/zip` 附件流；`/plugin/{key}/download` 同时给出 `download_url` |
+| 全选/多选打包 zip | `POST /plugin/develop/batch-build` 或 `POST /plugin/batch-build` | `plugin:develop:build` | `BatchBuild` 逐个 `Publish` 后生成 `storage/plugin/batch_<timestamp>.zip`，支持 `keys` 或 develop `ids`，空参数即全部本地插件 |
+| 下载批量包 | `GET /plugin/batch-download?file=batch_*.zip` | `plugin:market:download` | 仅允许 `storage/plugin/` 下 `batch_*.zip` 文件名，拒绝路径穿越 |
+| 批量安装 / 卸载 | `POST /plugin/batch-install`、`POST /plugin/batch-uninstall` | `plugin:market:install` / `plugin:market:uninstall` | SSE 逐条执行 `Install` / `Uninstall`，每个插件的 `completed` 转为 `progress`，整批结束才发一次 `completed` |
+
+打包与导出始终沿用插件的 `.gitignore` 忽略列表（`config/installed.json` 永不入包）；产物落在 `backend/storage/plugin/`（`<key>.zip`、`<key>.release.json`、`batch_<timestamp>.zip`）。
+
 > 注意：升级迁移为 forward-only，新增 `*.up.sql` 时不要修改已执行的迁移文件；配套 `*.down.sql` 用于卸载回滚。数据库与菜单细节见 [7.5 插件数据库与菜单](database.md)。

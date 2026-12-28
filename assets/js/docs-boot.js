@@ -4492,7 +4492,7 @@
 
 
 
-    name: nameText,
+    name: '',                    // 品牌已在顶栏 #docs-brand 展示，避免侧栏重复标题
 
 
 
@@ -33379,7 +33379,7 @@
               // 同步浏览器标签页标题：此前 document.title 一直是 index.html 写死的值，改 site.title 无感知
               if (site.title) {
                 var _mn = (typeof cfg !== 'undefined' && cfg && cfg.name) || '';
-                document.title = _mn ? (_mn + ' · ' + site.title) : site.title;
+                document.title = (_mn && _mn !== site.title && site.title.indexOf(_mn) === -1) ? (_mn + ' · ' + site.title) : (site.title || _mn);
               }
 
               brandLi.addEventListener('click', function (e) {

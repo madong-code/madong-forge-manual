@@ -10,6 +10,7 @@ backend/apps/commands/
 ├── registry/registry.go   # 共享注册表：cliCommands + targets（两类均按首次注册优先）
 ├── internal/cmdutil/      # 分组共享小工具
 ├── config/menu.go         # 菜单迁移命令与 target
+├── install/template_download.go  # 前端模板下载命令（PHP madong-download:template 移植）
 ├── make/make.go           # 脚手架命令
 ├── metadata/collect.go    # 权限码采集命令与 target
 ├── maintenance/maintenance.go  # JWT 密钥、语言包检查、缓存清理
@@ -67,6 +68,7 @@ type Entry struct {
 | `madong-plugin:batch-build` | 是（`--keys`、`--all`） | 是 | `backend/apps/commands/plugin/batch.go` |
 | `madong-plugin:batch-install` | 是（`--keys`、`--source`） | 是 | `backend/apps/commands/plugin/batch.go` |
 | `madong-plugin:batch-uninstall` | 是（`--keys`） | 是 | `backend/apps/commands/plugin/batch.go` |
+| `madong-download:template` | 是（`-a`、`-w`、`-s`、`--admin-variant`、`--mirror`、`--method`、`-b`、`-f`、`--repo`） | 是 | `backend/apps/commands/install/template_download.go`；移植 PHP `madong-download:template`，下载/更新 `template/admin`、`template/web`、`skills`，详见 [3.2 源码获取与下载](../../install/source.md) |
 | `cache:clear` | 否（`CacheClearCommand` 类型已定义但 `init()` 未注册） | 是 | `backend/apps/commands/maintenance/maintenance.go` |
 | `verify` | 否 | 是（兼容历史种子数据的 no-op，返回 `verify ok`） | `backend/apps/commands/registry/registry.go` |
 | `demo:notes-count` | 是 | 是 | `backend/plugin/madong_demo/register.go`，通过 `RegisterPlugin` 注册，来源 `"plugin"`，打印 `demo_notes` 记录数 |
@@ -77,7 +79,12 @@ type Entry struct {
 
 `backend/main.go` 仅调用 `laravel.Run(bootstrap.Options())`。`go.laravel.com` 自带框架级命令（如 `serve`、`route:list`、`list`、`migrate`、`migrate:status`、`db:seed`、`schedule:run`），与 `apps/commands` 注册的命令一起由 `backend/apps/admin/admin.go` 的 `app.Commands(commands.Commands()...)` 挂载：
 
+开发期推荐用 `bash scripts/cli.sh <command>`（自动发现插件、自动识别 `../.tools/go/bin/go`，无需预构建 `madong.exe`）；`madong.exe` 仅由 `bash scripts/build-binary.sh` 的 `go build -o madong.exe .` 产出，名称与 Go `module` 名无关：
+
 ```bash
+bash scripts/cli.sh list
+bash scripts/cli.sh madong-download:template --admin
+./madong.exe madong-plugin:sync --keys madong_demo   # 发布二进制也可用
 go run . list
 go run . route:list
 go run . serve --port 8500

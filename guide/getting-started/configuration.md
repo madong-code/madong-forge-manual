@@ -75,7 +75,7 @@
 
 ### 安装器专用环境变量
 
-`backend/apps/install/services/install/doc.go` 的 `basePath()` 读取 `APP_BASE_PATH`（非 `MADONG_*` 前缀），用于指定 `.env` 与 `install.lock` 所在根目录，未设置时回落到当前工作目录 `"."`。
+`backend/apps/install/services/install/doc.go` 的 `basePath()` 读取 `APP_BASE_PATH`（非 `MADONG_*` 前缀），用于指定 `.env` 与 `storage/install.lock` 所在应用根目录，未设置时回落到当前工作目录 `"."`。安装锁优先写入 `storage/`（可写运行时目录），同时兼容旧版根目录 `install.lock`；二进制只读部署可用 `APP_INSTALLED=true` 声明已安装，用 `APP_ALLOW_INSTALL=true` 显式开放重装。
 
 ## 框架级 .env 配置分组
 

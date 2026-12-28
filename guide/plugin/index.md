@@ -11,7 +11,8 @@
 | 数据库与菜单 | 版本化 SQL 迁移 + JSON 种子 + `sys_menu` 注入 | `backend/core/plugin/migrations.go`、`backend/core/plugin/menus.go` |
 | 插件前端资源 | 源模式复制、隔离到 `storage/plugin/trash`；二进制模式跳过 | `backend/core/plugin/templates.go`、`backend/core/plugin/mode.go` |
 | 依赖声明 | 合并 `package.json` 声明，不执行下载 | `backend/core/plugin/deps.go`、`backend/core/plugin/registry.go` |
-| 命令行入口 | 命令中心 `madong-plugin:*` 组 | `backend/apps/commands/plugin/plugin.go` |
+| 命令行入口 | 命令中心 `madong-plugin:*` 组（含同步/导出/批量） | `backend/apps/commands/plugin/plugin.go`、`backend/apps/commands/plugin/batch.go` |
+| 同步源 / 导出 / 全选打包 | `SyncSource` / `ExportZip` / `BatchBuild` / `BatchInstall` / `BatchUninstall` | `backend/core/plugin/batch.go`、`backend/apps/admin/handlers/plugin/batch.go`；zip 产物落在 `storage/plugin/` |
 
 > 提示：示例插件 `backend/plugin/madong_demo/` 是完整的参考实现，涵盖四层 Go 代码、迁移与种子、菜单、多语言、前端资源与编译期扩展注册，建议先通读该目录再开发新插件。
 

@@ -4,7 +4,7 @@
 
 ## 1. 升级前准备
 
-1. 备份数据库与运行目录：至少包含 `.env`、`config.local.json`、`install.lock`、`storage/app/public`（上传文件）、`storage/plugin`（插件安装标记与备份）。
+1. 备份数据库与运行目录：至少包含 `.env`、`config.local.json`、`storage/install.lock`（旧版可能在根目录 `install.lock`）、`storage/app/public`（上传文件）、`storage/plugin`（插件安装标记与备份）。
 2. 记录当前框架版本（来自 `backend/.agents/skills/upgrading-laravel-go/SKILL.md`）：
 
 ```bash

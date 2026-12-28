@@ -40,7 +40,9 @@
 | `SESSION_DRIVER` | 空 | 无状态后台 API 不使用会话 |
 | `LOG_CHANNEL` / `LOG_LEVEL` | `stderr` / `info` | 日志通道与级别 |
 | `SERVER_HOST` / `SERVER_PORT` | `0.0.0.0` / `8500` | 框架监听地址与端口；框架默认 `127.0.0.1:8000` |
-| `APP_BASE_PATH` | 应用根目录 | 工作目录不在应用根时显式指定，供安装向导等定位 `.env` / `install.lock` |
+| `APP_BASE_PATH` | 应用根目录 | 工作目录不在应用根时显式指定，供安装向导等定位 `.env` / `storage/install.lock` |
+| `APP_INSTALLED` | 未设置 | `true` 时声明系统已安装（适合二进制只读根目录，无 `install_time`） |
+| `APP_ALLOW_INSTALL` | 未设置 | `true` 时显式解锁安装向导，优先级高于锁文件与 `APP_INSTALLED` |
 
 > 注意：端口 `8500` 是本项目的约定端口（`backend/README.md`、`APP_URL`、`template/admin` 的开发代理均指向 `127.0.0.1:8500`），而 `go.laravel.com` 的默认监听是 `127.0.0.1:8000`。必须在 `.env` 中设置 `SERVER_PORT=8500`，或启动命令带 `--port 8500`。详见 [11.3 部署问题](../faq/deploy.md)。
 

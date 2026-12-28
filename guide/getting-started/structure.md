@@ -40,7 +40,7 @@
 | `backend/apps/install/routes.go` | 注册 `/adminapi/install/*` 匿名接口，`/install` 与 `/install` SSE 路由带 `.Timeout(0)` |
 | `backend/apps/install/web.go` | 以 `shared.SPAHandler` 提供 `backend/public/install` 的 `/install`、`/install/*` 静态 SPA |
 | `backend/apps/install/handlers/install/` | `agreement.go`、`config.go`（`TestDatabase`/`ValidateConfig`）、`install.go`（SSE `bridge`）、`meta.go`（`Mode`/`Edition`/`Framework`） |
-| `backend/apps/install/services/install/` | `install.go` 6 阶段 SSE 流程、`env.go` `.env` 生成与 JWT 密钥、`config.go` 参数校验与 MySQL/Redis 探测、`meta.go` 环境检查、`install_queries.go` 目标库连接与迁移、`doc.go` `install.lock` 与参数提取 |
+| `backend/apps/install/services/install/` | `install.go` 6 阶段 SSE 流程、`env.go` `.env` 生成与 JWT 密钥、`config.go` 参数校验与 MySQL/Redis 探测、`meta.go` 环境检查、`install_queries.go` 目标库连接与迁移、`doc.go` `storage/install.lock` 安装锁与参数提取 |
 
 详见 [3.5 安装向导](../install/wizard.md)。
 

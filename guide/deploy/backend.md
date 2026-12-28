@@ -145,7 +145,9 @@ SERVER_SHUTDOWN_TIMEOUT=20
 | `JWT_SECRET` | 非空强随机值 | 为空时 `core/foundation/jwt.NewManager` 直接 panic |
 | `DATABASE_URL` | 指向生产库，与 `DB_*` 一致 | 安装向导 `SaveDatabaseConfig` 同时写 `DATABASE_URL` 与 `DB_*` |
 | `CACHE_STORE` | `database` 或 `redis` | `WithoutOverlapping` 的缓存锁需要跨进程共享的存储，不能用 `memory` |
-| `APP_BASE_PATH` | 进程工作目录不在应用根时设置 | 安装向导 `basePath()` 读取该变量定位 `.env` / `install.lock` |
+| `APP_BASE_PATH` | 进程工作目录不在应用根时设置 | 安装向导 `basePath()` 读取该变量定位 `.env` / `storage/install.lock`（兼容根目录旧锁） |
+| `APP_INSTALLED` | 未设置 | `true` 时无需锁文件即视为已安装，适合只读发布目录 |
+| `APP_ALLOW_INSTALL` | 未设置 | `true` 时显式允许重新安装，覆盖锁文件与 `APP_INSTALLED` |
 
 > 提示：框架在收到 `SIGTERM` 时会停止接收新连接并等待进行中的请求最多 `SERVER_SHUTDOWN_TIMEOUT` 秒（默认 20 秒）；部署新版本时替换二进制并重启进程即可。
 

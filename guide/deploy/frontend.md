@@ -76,6 +76,17 @@
 
 对应环境变量 `MADONG_PLUGIN_ADMIN_TEMPLATE`、`MADONG_PLUGIN_WEB_TEMPLATE`，以及 `config.local.json` 中的 `plugin.admin_template` / `plugin.web_template`。`backend/scripts/build-binary.sh` 会把各插件的 `plugin/<key>/resource/template/admin` 拷贝到 `template/admin/src/plugin/<key>` 后再执行前端构建，因此二进制模式下的插件页面已经包含在 `public/admin/js` 中。
 
+## 仅下载后端源码时补齐前端
+
+若拿到的是纯后端源码（没有 `template/admin`、`template/web`），在 `backend/` 下执行 Go 版模板下载命令即可补齐（移植自 PHP `madong-download:template`）：
+
+```bash
+bash scripts/cli.sh madong-download:template              # admin + web
+bash scripts/cli.sh madong-download:template --mirror=gitee --method=zip --force
+```
+
+支持 `git`（默认，保留 `.git`）与 `zip` 归档两种方式、`github`/`gitee`/`gitcode` 镜像、`single`/`aura` 管理端来源与上游构建补丁；详见 [3.2 源码获取与下载](../install/source.md)。二进制发布包只需 `backend/public/admin` 与 `backend/public/install`，不要求目标机存在 `template/*` 或 Go 源码。
+
 ## 相关阅读
 
 - [10.1 部署总览](index.md)

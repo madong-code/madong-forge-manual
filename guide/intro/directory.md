@@ -21,13 +21,12 @@ backend/
 ├── go.mod
 ├── go.sum
 ├── go.work
-├── install.lock             # 安装完成标记，内容为安装时间
 ├── lang/                    # 框架级回退语言包
 ├── main.go                  # laravel.Run(bootstrap.Options())
 ├── plugin/                  # 插件模块与内置插件示例
 ├── public/                  # 静态资源与 SPA 构建产物
 ├── scripts/                 # 开发、校验、构建与插件导入生成脚本
-├── storage/                 # 可写运行时目录
+├── storage/                 # 可写运行时目录（install.lock 安装完成标记位于此）
 └── tests/                   # 特性测试与黄金基线
 ```
 
@@ -48,7 +47,7 @@ backend/apps/
 ├── install/
 │   ├── install.go, routes.go, web.go
 │   ├── handlers/install/        # agreement / config / install / meta
-│   ├── services/install/        # 环境检测、SSE 安装流、.env 与 install.lock
+│   ├── services/install/        # 环境检测、SSE 安装流、.env 与 storage/install.lock
 │   └── lang/
 ├── commands/
 │   ├── commands.go, schedule.go

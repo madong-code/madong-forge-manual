@@ -1,6 +1,6 @@
 # 7.7 插件命令
 
-插件生命周期命令集中在 `backend/apps/commands/plugin/plugin.go`。这些命令在 `init()` 中通过 `registry.Register(registry.Entry{Source: "framework", CLI: c})` 注册到命令中心；同一文件还注册了 3 个进程内白名单目标（`madong-plugin:list`、`madong-plugin:migrate`、`madong-plugin:install-deps`），供 crontab 等内部调用。
+插件生命周期命令集中在 `backend/apps/commands/plugin/`：`plugin.go` 承载单个插件的 list/install/uninstall/delete/migrate/install-deps，`batch.go` 承载同步源、导出与批量操作。各命令在 `init()` 中通过 `registry.Register(registry.Entry{Source: "framework", CLI: c})` 注册到命令中心，并按需注册同名进程内白名单 target，供 crontab 等内部调用。
 
 ## 命令清单
 
@@ -13,7 +13,19 @@
 | `madong-plugin:migrate` | 无 | 调用 `coreplugin.SyncPlugins`，把本地清单同步到 `sys_plugin` |
 | `madong-plugin:install-deps` | `--key`（可选） | 调用 `coreplugin.ReinstallDependencies`，合并/补装依赖声明 |
 
-> 提示：运行命令可使用 `laravel <command>`；若系统未安装 `laravel` CLI，可在 `backend/` 下运行 `go run . <command>`（见 `backend/AGENTS.md`）。
+### 同步、导出与批量命令（`plugin/batch.go`）
+
+| 命令 | 参数 / 标志 | 进程内 target | 作用 |
+| --- | --- | --- | --- |
+| `madong-plugin:sync` | `--keys`（逗号分隔，默认全部） | 是 | `coreplugin.SyncSource`，同步本地插件清单到 `sys_plugin` |
+| `madong-plugin:export` | `KEY`（必填）、`--out` | 否 | `coreplugin.ExportZip`，打包当前插件源码为 `storage/plugin/<key>.zip` |
+| `madong-plugin:batch-build` | `--keys`、`--all` | 是 | `coreplugin.BatchBuild`，逐个 `Publish` 并生成 `storage/plugin/batch_<timestamp>.zip` |
+| `madong-plugin:batch-install` | `--keys`、`--source local\|remote\|release` | 是 | `coreplugin.BatchInstall`，逐条执行安装流水线 |
+| `madong-plugin:batch-uninstall` | `--keys` | 是 | `coreplugin.BatchUninstall`，逐条执行卸载流水线 |
+
+对应后台 API 与 zip 产物说明见 [7.3 安装与卸载生命周期](lifecycle.md)。
+
+> 提示：开发期可直接运行 `bash scripts/cli.sh <command>`（免构建 `madong.exe`），或 `go run . <command>`；发布二进制使用 `./madong.exe <command>`（见 `backend/AGENTS.md`）。
 
 ## CLI 与进程内目标
 

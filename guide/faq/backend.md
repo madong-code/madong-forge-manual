@@ -83,13 +83,14 @@ go run . cache:clear
 
 **现象**：访问 `/install` 时提示「系统已安装，请勿重复安装」，或 `/install/check` 返回 `{"installed":true,"install_time":...}`。
 
-**原因**：`backend/apps/install/services/install/doc.go` 的 `InstallLockExists()` 检测应用根目录（优先 `APP_BASE_PATH`，默认 `.`）下的 `install.lock` 普通文件；`backend/apps/install/services/install/agreement.go` 的 `Check()` 与 `install.go` 的 `Run()` 都据此锁定安装流程，防止重复迁移与播种。安装完成时由 `WriteLock(installTime)` 写入安装时间。`install.lock` 在 `backend/.gitignore` 中被忽略。
+**原因**：`backend/apps/install/services/install/doc.go` 的 `IsInstalled()` 综合判断 `APP_INSTALLED` / `APP_ALLOW_INSTALL` 环境变量与锁文件；锁文件优先为应用根目录（优先 `APP_BASE_PATH`，默认 `.`）下的 `storage/install.lock` 普通文件，同时兼容旧版根目录 `install.lock`，防止重复迁移与播种。`backend/apps/install/services/install/agreement.go` 的 `Check()` 与 `install.go` 的 `Run()` 都据此锁定安装流程；安装完成时由 `WriteLock(installTime)` 写入 `storage/install.lock` 的安装时间。两个锁路径均在 `backend/.gitignore` 中被忽略。
 
 **处理**：
 
 - 已安装环境不要删除锁文件；需要重新初始化时，请同时评估数据库状态与 `.env` 配置，再按运维流程处理。
-- 本工作区当前将该标记备份为 `backend/install.lock.goldenbak`（内容为安装时间）；`install.lock` 不存在时安装向导会进入未安装状态。
-- 若进程工作目录不是应用根目录，设置 `APP_BASE_PATH` 让 `basePath()` 指向包含 `.env` 与 `install.lock` 的目录。
+- 二进制根目录只读时可用 `APP_INSTALLED=true` 声明已安装（不返回 `install_time`）；需要重装时设 `APP_ALLOW_INSTALL=true`，优先级高于锁文件与 `APP_INSTALLED`。
+- 本工作区旧版根目录标记曾备份为 `backend/install.lock.goldenbak`（内容为安装时间）；`storage/install.lock` 与根目录旧锁都不存在且未设 `APP_INSTALLED=true` 时，安装向导进入未安装状态。
+- 若进程工作目录不是应用根目录，设置 `APP_BASE_PATH` 让 `basePath()` 指向包含 `.env` 与 `storage/` 的目录。
 
 ## 插件 Windows 无法 dlopen 故编译期注册
 

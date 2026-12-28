@@ -20,7 +20,7 @@ route.Handle("GET /install/{path...}", spa)
 | 方法 | 路径 | Handler | 作用 |
 | --- | --- | --- | --- |
 | GET | `/adminapi/install/agreement` | `install.Agreement` | 返回许可协议标题、HTML 内容与版本 `1.0.0` |
-| GET | `/adminapi/install/check` | `install.Check` | 检查 `install.lock`；已安装返回 `code:-1`、`msg:"系统已安装"` 与 `installed`、`install_time`，未安装返回 `installed:false` |
+| GET | `/adminapi/install/check` | `install.Check` | 检查安装状态（`storage/install.lock`、旧版根目录 `install.lock` 或 `APP_INSTALLED=true`）；已安装返回 `code:-1`、`msg:"系统已安装"` 与 `installed`、`install_time`（仅文件锁有值），未安装返回 `installed:false` |
 | GET | `/adminapi/install/environment` | `install.Environment` | 检查 Go 版本、目录权限，返回 `check_items`、`directory_check_items`、`all_requirements_met` 等 |
 | GET | `/adminapi/install/mode` | `install.Mode` | 返回 `default_mode: "separated"` 与 `separated` / `mono` 两种模板布局选项 |
 | GET | `/adminapi/install/edition` | `install.Edition` | 返回 `edition: "standard"`、`saas_mode: false` |
@@ -45,21 +45,21 @@ route.Handle("GET /install/{path...}", spa)
 
 `backend/apps/install/handlers/install/install.go` 通过 `bridge` 将 `core/foundation/sse.Event` 转为 `web.Event`，以 `web.EventStream{Stream: ..., WithoutEndEvent: true}` 返回；帧格式为 `id: ...\nevent: ...\ndata: {...}\n\n`，常用事件为 `progress`、`completed`、`runtime_error`。
 
-`backend/apps/install/services/install/install.go` 的 `Run` 以 `"install_" + uuid.NewString()` 作为会话 ID，**在发出任何进度前先检查 `InstallLockExists()`**，已安装则直接发送 `runtime_error`「系统已安装，请勿重复安装」。
+`backend/apps/install/services/install/install.go` 的 `Run` 以 `"install_" + uuid.NewString()` 作为会话 ID，**在发出任何进度前先检查 `IsInstalled()`**，已安装则直接发送 `runtime_error`「系统已安装，请勿重复安装」。
 
 ### 6 个阶段
 
 | 阶段 | 进度消息 | 百分比 | 实际操作 |
 | --- | --- | --- | --- |
 | 起始 | `> 执行安装` | 1 | 开始输出 SSE 进度 |
-| 1/6 | `> 1/6 验证安装状态` | 5 | 再次确认 `install.lock` 不存在 |
+| 1/6 | `> 1/6 验证安装状态` | 5 | 再次确认 `IsInstalled()` 为 false |
 | 2/6 | `> 2/6 环境检测...` | 12 | 调用 `checkEnvironment()`，要求 `all_requirements_met == true` |
 | 3/6 | `> 3/6 数据库配置验证` | 17 | `ValidateDatabaseConfig(dbCfg)` |
 | 4/6 | `> 4/6 参数配置验证` | 22 | `ValidateAdminConfig(adminCfg)`，随后 28%「测试数据库连接」 |
 | 5/6 | `> 5/6 执行数据库安装` / `> 5/6 创建系统管理员` | 30（迁移 35–40、导入 45、完成 52） | `install_database=true` 时建库、运行 `migrations.All`、执行 `seeders.All` 中除 `admin` 外的种子并创建 `id=1` 管理员；否则仅创建管理员；80% 发布前端静态资源 |
 | 6/6 | `> 6/6 创建.env配置文件` | 90 | `SaveDatabaseConfig` 更新 `DB_*`、`DATABASE_URL`、`REDIS_*`、`REDIS_URL`，`ensureJWTSecret` 生成随机 64 位十六进制 `JWT_SECRET` |
 
-最终在 98% 输出「> 创建安装锁」，调用 `WriteLock(installTime)` 写入 `backend/install.lock`（内容为 `YYYY-MM-DD HH:MM:SS`），随后发送 `completed`「安装完成」及 `{"install_time": installTime}`。
+最终在 98% 输出「> 创建安装锁」，调用 `WriteLock(installTime)` 写入 `backend/storage/install.lock`（内容为 `YYYY-MM-DD HH:MM:SS`，自动创建 `storage/`），随后发送 `completed`「安装完成」及 `{"install_time": installTime}`。
 
 > 提示：`install.lock` **必须在 `.env` 写入成功后创建**；`WriteLock` 位于 `SaveDatabaseConfig` 之后，避免 `.env` 写入失败却留下已安装标记。
 
@@ -67,9 +67,12 @@ route.Handle("GET /install/{path...}", spa)
 
 | 文件 / 接口 | 表现 |
 | --- | --- |
-| `backend/install.lock` | 存在且非目录即视为已安装；内容记录安装时间 |
-| `GET /adminapi/install/check` | 已安装返回 `installed:true` 与 `install_time` |
+| `backend/storage/install.lock` | 存在且非目录即视为已安装；内容记录安装时间 |
+| `backend/install.lock` | 旧版根目录锁，兼容保留，防止升级后误开放安装 |
+| `APP_INSTALLED=true` | 无锁文件也视为已安装（只读发布目录场景），`install_time` 为空 |
+| `APP_ALLOW_INSTALL=true` | 显式解锁安装向导，优先级高于锁文件与 `APP_INSTALLED` |
+| `GET /adminapi/install/check` | 已安装返回 `installed:true` 与 `install_time`（文件锁时） |
 | `GET|POST /adminapi/install` | 已安装时返回 `runtime_error`，拒绝重复迁移与填充 |
 | `GET /adminapi/install/environment` | 报告 Go 版本、目录权限与 `all_requirements_met` |
 
-> 注意：如需重新执行安装向导，必须先备份数据并确认后移除 `backend/install.lock`；不要在运行中的数据库上直接重复安装。后续配置与命令见 [3.4 后端安装](./backend.md) 与 [2.5 数据库操作](../getting-started/database.md)。
+> 注意：如需重新执行安装向导，必须先备份数据并确认后移除 `backend/storage/install.lock`（及可能存在的根目录旧锁），或显式设置 `APP_ALLOW_INSTALL=true`；不要在运行中的数据库上直接重复安装。后续配置与命令见 [3.4 后端安装](./backend.md) 与 [2.5 数据库操作](../getting-started/database.md)。

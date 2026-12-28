@@ -50,7 +50,7 @@ go version
 | HTTP 端口 | `8500` | `APP_URL=http://127.0.0.1:8500`；需设置 `SERVER_PORT=8500` 或 `go run . serve --port 8500` |
 | MySQL 端口 | `3306` | `DATABASE_URL` 与 `DB_PORT` |
 | Redis 端口 | `6379` | `REDIS_URL`、`REDIS_PORT` |
-| 可写根目录 | `backend/` | `.env` 与 `install.lock` 写入进程当前工作目录，`APP_BASE_PATH` 可覆盖 |
+| 可写目录 | `backend/` 与 `backend/storage/` | `.env` 写入进程当前工作目录，`install.lock` 写入 `storage/install.lock`；`APP_BASE_PATH` 可覆盖根目录 |
 | 运行时可写 | `backend/storage/`、`backend/storage/plugin/`、`backend/storage/app/public/` | 日志、插件运行时状态与上传文件 |
 
 > 提示：安装前先启动 MySQL；若使用安装向导，数据库本身可由向导执行 `CREATE DATABASE IF NOT EXISTS ... CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci` 创建。

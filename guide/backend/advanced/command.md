@@ -10,7 +10,7 @@ backend/apps/commands/
 ├── registry/registry.go   # 共享注册表：cliCommands + targets（两类均按首次注册优先）
 ├── internal/cmdutil/      # 分组共享小工具
 ├── config/menu.go         # 菜单迁移命令与 target
-├── install/template_download.go  # 前端模板下载命令（PHP madong-download:template 移植）
+├── install/template_download.go  # 共用契约前端下载命令 madong-download:template
 ├── make/make.go           # 脚手架命令
 ├── metadata/collect.go    # 权限码采集命令与 target
 ├── maintenance/maintenance.go  # JWT 密钥、语言包检查、缓存清理
@@ -68,7 +68,7 @@ type Entry struct {
 | `madong-plugin:batch-build` | 是（`--keys`、`--all`） | 是 | `backend/apps/commands/plugin/batch.go` |
 | `madong-plugin:batch-install` | 是（`--keys`、`--source`） | 是 | `backend/apps/commands/plugin/batch.go` |
 | `madong-plugin:batch-uninstall` | 是（`--keys`） | 是 | `backend/apps/commands/plugin/batch.go` |
-| `madong-download:template` | 是（`-a`、`-w`、`-s`、`--admin-variant`、`--mirror`、`--method`、`-b`、`-f`、`--repo`） | 是 | `backend/apps/commands/install/template_download.go`；移植 PHP `madong-download:template`，下载/更新 `template/admin`、`template/web`、`skills`，详见 [3.2 源码获取与下载](../../install/source.md) |
+| `madong-download:template` | 是（`-a`、`-w`、`-s`、`--admin-variant`、`--mirror`、`--method`、`-b`、`-f`、`--repo`） | 是 | `backend/apps/commands/install/template_download.go`；下载/更新共用契约前端 `template/admin`、`template/web` 与 `skills`，详见 [3.2 源码获取与下载](../../install/source.md) |
 | `cache:clear` | 否（`CacheClearCommand` 类型已定义但 `init()` 未注册） | 是 | `backend/apps/commands/maintenance/maintenance.go` |
 | `verify` | 否 | 是（兼容历史种子数据的 no-op，返回 `verify ok`） | `backend/apps/commands/registry/registry.go` |
 | `demo:notes-count` | 是 | 是 | `backend/plugin/madong_demo/register.go`，通过 `RegisterPlugin` 注册，来源 `"plugin"`，打印 `demo_notes` 记录数 |

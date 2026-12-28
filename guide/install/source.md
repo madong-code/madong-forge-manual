@@ -29,9 +29,9 @@ D:\Work\go/
 
 > 注意：本手册只覆盖 `backend`；`template/*` 是共用契约前端（`template/admin`、`template/web`），仅说明与后端静态服务、配置路径的衔接。若只下载了 `madong-forge` 后端源码而没有 `template/*`，可用下面的 `madong-download:template` 命令一键补齐。
 
-## 前端模板下载（PHP `madong-download:template` 移植）
+## 共用契约前端下载
 
-Go 后端在 `backend/apps/commands/install/template_download.go` 移植了 PHP `app/command/install/DownloadCommand.php` 与 `config/install.php` 的下载配置，命令名保持 `madong-download:template`，同时注册为 CLI 与 crontab 进程内白名单 target。默认在工作区根目录（即 `backend/` 的上一级，可用 `MADONG_WORKSPACE_ROOT` 覆盖）落盘：
+Go 后端在 `backend/apps/commands/install/template_download.go` 实现 `madong-download:template` 命令，同时注册为 CLI 与 crontab 进程内白名单 target。默认在工作区根目录（即 `backend/` 的上一级，可用 `MADONG_WORKSPACE_ROOT` 覆盖）落盘：
 
 | 模板 | 默认仓库（GitHub） | 落地目录 |
 | --- | --- | --- |
@@ -61,10 +61,10 @@ bash scripts/cli.sh madong-download:template --admin --repo=file:///path/to/loca
 | `--force` / `-f` | 目标目录已存在时强制更新（默认跳过） |
 | `--repo` | 单目标仓库地址覆盖，便于离线镜像/本地仓库验证 |
 
-下载方式与 PHP 一致：
+下载方式：
 - `git`：目标已是带 `origin` 的有效仓库时执行 `git pull origin <branch>`；否则先克隆到 `.template-tmp/`，再替换目标目录，避免半成品落盘。
 - `zip`：按镜像归档模板生成地址（`github.com/{path}/archive/refs/heads/{branch}.zip` 等），用 `net/http` 下载后安全解压（剥离顶层目录、拒绝 `..` 穿越）；`gitee`/`gitcode` 强制直连。
-- 补丁：与 PHP `patchDownloadedTemplate` 一致，修正 `tooling/node-utils`、`internal/node-utils` 的 `node ./scripts/build.mjs` → `pnpm exec tsdown`、根目录 `lefthook install` 追加 `|| exit 0`，web 模板改为 `nuxi generate && node scripts/ensure-index.mjs` 并生成 `scripts/ensure-index.mjs`。
+- 补丁：修正 `tooling/node-utils`、`internal/node-utils` 的 `node ./scripts/build.mjs` → `pnpm exec tsdown`、根目录 `lefthook install` 追加 `|| exit 0`，web 端改为 `nuxi generate && node scripts/ensure-index.mjs` 并生成 `scripts/ensure-index.mjs`。
 
 ## 模块与工作区文件
 

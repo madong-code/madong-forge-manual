@@ -76,9 +76,9 @@
 
 对应环境变量 `MADONG_PLUGIN_ADMIN_TEMPLATE`、`MADONG_PLUGIN_WEB_TEMPLATE`，以及 `config.local.json` 中的 `plugin.admin_template` / `plugin.web_template`。`backend/scripts/build-binary.sh` 会把各插件的 `plugin/<key>/resource/template/admin` 拷贝到 `template/admin/src/plugin/<key>` 后再执行前端构建，因此二进制模式下的插件页面已经包含在 `public/admin/js` 中。
 
-## 仅下载后端源码时补齐前端
+## 仅下载后端源码时补齐共用契约前端
 
-若拿到的是纯后端源码（没有 `template/admin`、`template/web`），在 `backend/` 下执行 Go 版模板下载命令即可补齐（移植自 PHP `madong-download:template`）：
+若拿到的是纯后端源码（没有 `template/admin`、`template/web`），在 `backend/` 下执行 `madong-download:template` 命令即可补齐：
 
 ```bash
 bash scripts/cli.sh madong-download:template              # admin + web

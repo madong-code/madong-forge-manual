@@ -37,6 +37,22 @@
 | 90 | 删除安装配置 | `RemoveInstalled`；`sys_plugin.installed_at` 置空 |
 | completed | 插件卸载成功 | `logPluginAction(ctx, key, "uninstall", manifest.Version, "")` |
 
+## install.go 部分重写（对齐 PHP Install.php）
+
+编译期插件可在包根目录提供 `install.go`（由 `register.go` 所在包自动编译），在 `init()` 调用 `core/plugin.RegisterInstallHooks` 注册可选钩子，无需重写整个安装引擎：
+
+| 钩子字段 | 触发位置 |
+| --- | --- |
+| `BeforeInstall` | 安装检查（进度 35）之后、迁移之前 |
+| `InstallMenus` | 替换「安装菜单」步骤（进度 60），可调用 `DefaultInstallMenus` 包装默认行为 |
+| `InstallTemplates` | 替换「模板落盘」步骤（进度 68），可调用 `DefaultInstallTemplates` 包装默认行为 |
+| `AfterInstall` | 安装标记与 `sys_plugin` 写入之后、completed 之前 |
+| `BeforeUninstall` | 卸载开始（进度 10）之后、回滚迁移之前 |
+| `UninstallMenus` / `UninstallTemplates` | 替换菜单/模板清理步骤，可调用 `DefaultUninstallMenus` / `DefaultUninstallTemplates` |
+| `AfterUninstall` | 安装标记删除之后、completed 之前 |
+
+钩子签名为 `func(ctx context.Context, p Paths, key, version string, send Sender) error`（步骤钩子省略 `version`），`send` 可直接推送 `sse.Progress` 事件。示例见 `backend/plugin/madong_demo/install.go`；未注册的钩子全部回退到引擎默认实现。`core/plugin.ResetInstallHooks` 仅供测试使用，不影响 `ResetExtensions`。
+
 ## Delete 流程
 
 `Delete(ctx, p, key)` 无 SSE 流，按以下顺序校验并删除：

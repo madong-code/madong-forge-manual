@@ -25,6 +25,22 @@
 
 目标目录由 `backend/config/app.json` 的 `plugin.admin_template` 与 `plugin.web_template` 决定（经 `Paths.AdminTemplateDir` / `Paths.WebTemplateDir` 解析）。
 
+插件可在 `config/plugin.json` 中声明独立模板默认位置（对齐 PHP `config/info.php` 覆盖 `core/business/config/plugin.php`）：
+
+```json
+{
+  "template": {
+    "admin": "template/standalone/plugin",
+    "web": "template/web/app/plugin"
+  },
+  "resource": {
+    "template": "resource/template"
+  }
+}
+```
+
+`template.<endpoint>` 为相对项目根目录的基准目录，落盘时追加 `{key}`；`resource.template` 覆盖插件内前端资源根目录（默认 `resource/template`）。优先级为：`backend/config.local.json` 或 `MADONG_PLUGIN_ADMIN_TEMPLATE` / `MADONG_PLUGIN_WEB_TEMPLATE` 显式部署覆盖 > 插件清单 `template` > `config/app.json` 默认；示例配置见 `backend/plugin/madong_demo/config/plugin.json`。
+
 执行步骤：
 
 1. 源目录不存在则跳过该端点；二进制模式直接返回空结果。

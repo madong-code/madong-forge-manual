@@ -10,6 +10,7 @@
 backend/plugin/{key}/
 ├── .gitignore                                  # git 与发布打包忽略列表
 ├── register.go                                 # 编译期扩展注册入口（init()）
+├── install.go                                  # 安装/卸载钩子（可选，对齐 PHP Install.php）
 ├── config/
 │   ├── plugin.json                             # 插件清单（Manifest）
 │   └── installed.json                          # 安装标记（不打包进发布包）
@@ -61,7 +62,8 @@ backend/plugin/{key}/
 | `MenuPath(key)` | `resource/data/menu/admin.json`（优先），否则 `app/resource/data/menu/admin.json` 或根目录 `menu/admin.json` |
 | `DatabaseDir(key)` / `MigrationsDir(key)` / `SeedersDir(key)` | `resource/database` 及其 `migrations`、`seeders` |
 | `LangDir(key, locale)` | `plugin/{key}/internal/lang/{locale}` |
-| `AdminSourceDir(key)` / `WebSourceDir(key)` | `resource/template/admin`、`resource/template/web` |
+| `AdminSourceDir(key)` / `WebSourceDir(key)` | `resource/template/admin`、`resource/template/web`（`TemplateSourceDir` 支持 `resource.template` 覆盖） |
+| `TemplateTargetDir(key, endpoint, manifest)` | 解析模板落盘目标：本地/环境覆盖 > `manifest.template[endpoint]` > `plugin.*_template` 默认 |
 | `RuntimeDir()` | `storage/plugin`（由 `config.Get().Plugin.Runtime` 决定） |
 | `TrashDir()` / `BackupDir()` / `TempDir()` | `storage/plugin/trash`、`storage/plugin/backup`、`storage/plugin/temp` |
 | `ZipPath(key)` / `ReleasePath(key)` / `RegistryPath()` | `storage/plugin/{key}.zip`、`{key}.release.json`、`dependency-usage.json` |
@@ -86,6 +88,8 @@ backend/plugin/{key}/
 | `support_app` | json.RawMessage | 支持数组、单字符串或逗号分隔字符串；归一化后用于依赖插件检查 |
 | `require.plugins` | []string | 依赖插件列表 |
 | `npm_require.admin` / `.web` / `.common` | map | 前端 npm 依赖声明 |
+| `template.admin` / `.web` | map[string]string | 独立模板落盘基准目录（相对项目根，追加 `{key}`）；例如 `template/standalone/plugin` |
+| `resource.template` | string | 插件内前端资源根目录，默认 `resource/template` |
 | `uninstall.drop_tables` | bool | 卸载时是否执行迁移回滚 |
 | `uninstall.remove_dependencies` | bool | 卸载时是否移除依赖声明 |
 | `uninstall.undeletable` | bool | 系统内置插件标记，禁止卸载/删除 |

@@ -43,7 +43,7 @@ SESSION_DRIVER=
 
 ## 构建与启动
 
-在 `backend/` 目录执行（若 `go` 不在 PATH，先设置 `GOROOT=/d/Work/go/.tools/go PATH=/d/Work/go/.tools/go/bin:$PATH`）：
+在项目根目录下的 `backend/` 目录执行（`cd backend`，确认 `go 1.27` 已在 `PATH` 中）：
 
 ```bash
 go build ./...

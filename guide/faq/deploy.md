@@ -108,20 +108,17 @@ location ~ ^/adminapi/(?:install(?:/|$)|plugin/|terminal(?:/|$)) {
 
 **现象**：执行 `go run .`、`bash scripts/check.sh` 或 `bash scripts/build-binary.sh` 时提示 `go: command not found` 或 Go 版本不满足。
 
-**原因**：`backend/go.mod` 与 `backend/go.work` 均声明 `go 1.27`。本机 Go 工具链可能不在系统 `PATH` 中；`backend/README.md` 记录该机器位于 `D:\Work\go\.tools\go\bin`。
+**原因**：`backend/go.mod` 与 `backend/go.work` 均声明 `go 1.27`。Go 工具链可能未安装，或未加入系统 `PATH`。
 
-**处理**：
+**处理**：安装 Go `1.27` 并加入 `PATH`，在项目根目录执行：
 
 ```bash
-# 按 backend/README.md 的方式临时注入工具链
-export GOROOT=/d/Work/go/.tools/go
-export PATH=/d/Work/go/.tools/go/bin:$PATH
-cd /d/Work/go/backend
+cd backend
 go version
 go test ./...
 ```
 
-`backend/scripts/build-binary.sh` 与 `backend/scripts/gen_plugin_imports.sh` 在 `go` 不在 `PATH` 时会自动检查 `$WORKSPACE/.tools/go/bin/go` 并临时设置 `GOROOT` 与 `PATH`。`backend/scripts/dev.sh` 依赖 `air` 热重载工具，缺失时提示 `go install github.com/air-verse/air@latest`。
+`backend/scripts/build-binary.sh` 与 `backend/scripts/gen_plugin_imports.sh` 在 `go` 不在 `PATH` 时会自动检查项目根目录下的 `$WORKSPACE/.tools/go/bin/go`（可选的工具链放置位置）并临时设置 `GOROOT` 与 `PATH`。`backend/scripts/dev.sh` 依赖 `air` 热重载工具，缺失时提示 `go install github.com/air-verse/air@latest`。
 
 ## 相关阅读
 

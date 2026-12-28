@@ -52,7 +52,7 @@
 }
 ```
 
-`backend/config/config.go` 的加载优先级为：内嵌 `config/*.json` → `backend/config.local.json` → `MADONG_*` 环境变量（如 `MADONG_PLUGIN_MODE`、`MADONG_PLUGIN_ADMIN_TEMPLATE`）。`ProjectPath` 在非二进制模式下把相对路径锚定到包含共用契约前端 `template/` 的工作区根目录；二进制模式下锚定在 `backend/` 内，避免路径逃逸。
+`backend/config/config.go` 的加载优先级为：内嵌 `config/*.json` → `backend/config.local.json` → `MADONG_*` 环境变量（如 `MADONG_PLUGIN_MODE`、`MADONG_PLUGIN_ADMIN_TEMPLATE`）。`ProjectPath` 在非二进制模式下把相对路径锚定到包含共用契约前端 `template/` 的项目根目录（`backend/` 的上一级）；二进制模式下锚定在 `backend/` 内，避免路径逃逸。
 
 ## 依赖声明合并（deps.go）
 

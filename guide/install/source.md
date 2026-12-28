@@ -1,18 +1,17 @@
 # 3.2 源码获取与下载
 
-本节给出 `madong-forge` 的源码获取地址、`D:\Work\go` 工作区的目录布局、`backend/` 与共用契约前端的关系，以及 `go.work` / `go.mod` 的模块组织方式，帮助确认源码完整后再进入安装流程。
+本节给出 `madong-forge` 的源码获取地址、以项目根目录为起点的目录布局、`backend/` 与共用契约前端的关系，以及 `go.work` / `go.mod` 的模块组织方式，帮助确认源码完整后再进入安装流程。
 
 ## 源码获取
 
 通过 `https://github.com/madong-code/madong-forge.git` 获取 `madong-forge` 源码。仓库中 `backend/` 是后端源码与运行目录，`template/*` 是共用契约前端（`template/admin`、`template/web`）。
 
-## 工作区结构
+## 项目根目录结构
 
-当前工作区 `D:\Work\go` 的主要目录：
+以项目根目录（获取源码后的顶层目录；下文所有路径均以此为起点）为例：
 
 ```text
-D:\Work\go/
-├── .tools/go/bin/          # 本机 Go 工具链
+<项目根目录>/
 ├── backend/                # 本手册覆盖的 Go 后端（module madong）
 ├── template/
 │   ├── admin/              # 共用契约前端管理端（含 dist 构建产物）
@@ -25,13 +24,12 @@ D:\Work\go/
 | `backend/` | `madong-forge` 后端源码与运行目录，是安装与启动的工作目录 |
 | `template/admin` | 共用契约前端的管理端；开发期 `cd ../template/admin && pnpm dev`，生产构建产物在 `template/admin/dist` 并由后端 `/admin` 提供 |
 | `template/web` | 共用契约前端的会员端，配合 `apps/api` 的 `/adminapi/web/*` 接口 |
-| `.tools/go/bin` | 本机 Go 工具链路径，未加入系统 PATH 时需手动设置 |
 
 > 注意：本手册只覆盖 `backend`；`template/*` 是共用契约前端（`template/admin`、`template/web`），仅说明与后端静态服务、配置路径的衔接。若只下载了 `madong-forge` 后端源码而没有 `template/*`，可用下面的 `madong-download:template` 命令一键补齐。
 
 ## 共用契约前端下载
 
-Go 后端在 `backend/apps/commands/install/template_download.go` 实现 `madong-download:template` 命令，同时注册为 CLI 与 crontab 进程内白名单 target。默认在工作区根目录（即 `backend/` 的上一级，可用 `MADONG_WORKSPACE_ROOT` 覆盖）落盘：
+Go 后端在 `backend/apps/commands/install/template_download.go` 实现 `madong-download:template` 命令，同时注册为 CLI 与 crontab 进程内白名单 target。默认在项目根目录（即 `backend/` 的上一级，可用 `MADONG_WORKSPACE_ROOT` 覆盖）落盘：
 
 | 模板 | 默认仓库（GitHub） | 落地目录 |
 | --- | --- | --- |
@@ -88,7 +86,7 @@ bash scripts/cli.sh madong-download:template --admin --repo=file:///path/to/loca
 - `zip`：按镜像归档模板生成地址（`github.com/{path}/archive/refs/heads/{branch}.zip` 等），用 `net/http` 下载后安全解压（剥离顶层目录、拒绝 `..` 穿越）；`gitee`/`gitcode` 强制直连。
 - 补丁：修正 `tooling/node-utils`、`internal/node-utils` 的 `node ./scripts/build.mjs` → `pnpm exec tsdown`、根目录 `lefthook install` 追加 `|| exit 0`，web 端改为 `nuxi generate && node scripts/ensure-index.mjs` 并生成 `scripts/ensure-index.mjs`。
 
-## 模块与工作区文件
+## 模块与 Go 工作区文件
 
 `backend/go.mod` 声明主模块 `madong` 与 `go 1.27`，并将插件模块替换为本地目录：
 
@@ -110,7 +108,7 @@ require (
 replace madong/plugin => ./plugin
 ```
 
-`backend/go.work` 将两个模块纳入同一工作区：
+`backend/go.work` 将两个模块纳入同一 Go 工作区：
 
 ```go
 go 1.27
@@ -144,7 +142,7 @@ backend/public/install/
 | 产物 | 生成方式 | 说明 |
 | --- | --- | --- |
 | `backend/madong.exe` | `bash scripts/build-binary.sh` 中的 `go build -o madong.exe .` | 仅发布产物；可执行文件名由 `-o` 控制，与 Go `module` 名无关；需配合同目录 `.env`、`public/`、`storage/` |
-| 开发命令入口 | `bash scripts/cli.sh <command>` | 自动发现插件并运行 `go run . "$@"`，自动识别 `../.tools/go/bin/go`，无需预先构建 `madong.exe` |
+| 开发命令入口 | `bash scripts/cli.sh <command>` | 自动发现插件并运行 `go run . "$@"`，未找到 `go` 时自动探测项目根目录下的 `../.tools/go/bin/go`，无需预先构建 `madong.exe` |
 | 自包含发布包 | `bash scripts/build-binary.sh` | 扫描插件包生成 `bootstrap/plugin_imports.go`，同步插件前端资源到 `template/admin/src/plugin`，执行 `pnpm --dir ../template/admin build`，把产物打进 `backend/public/admin` 并构建二进制 |
 | 插件导入清单 | `bash scripts/gen_plugin_imports.sh` | 生成 `backend/bootstrap/plugin_imports.go`（勿手工编辑） |
 

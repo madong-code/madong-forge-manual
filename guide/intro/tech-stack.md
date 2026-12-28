@@ -61,13 +61,13 @@
 
 > 注意：本手册聚焦 `backend`，`template/*` 是共用契约前端（`template/admin`、`template/web`），仅说明其静态产物与后端路由的衔接关系。
 
-## 本机工具链路径
+## Go 工具链
 
-本机的 Go 工具链位于 `D:\Work\go\.tools\go\bin`。在该目录下执行 Go 命令需先设置环境：
+需安装 Go `1.27` 并确保 `go` 在 `PATH` 中：
 
 ```bash
-GOROOT=/d/Work/go/.tools/go PATH=/d/Work/go/.tools/go/bin:$PATH go version
-GOROOT=/d/Work/go/.tools/go PATH=/d/Work/go/.tools/go/bin:$PATH go build ./...
+go version
+go build ./...
 ```
 
-`backend/scripts/build-binary.sh` 在未找到 `go` 命令时会自动尝试 `$WORKSPACE/.tools/go/bin`。更多安装与启动细节见 [2.1 快速开始](../getting-started/index.md) 与 [3.3 环境要求](../install/environment.md)。
+`backend/scripts/build-binary.sh` 在未找到 `go` 命令时会自动尝试项目根目录下的 `$WORKSPACE/.tools/go/bin`（可选的工具链放置位置）。更多安装与启动细节见 [2.1 快速开始](../getting-started/index.md) 与 [3.3 环境要求](../install/environment.md)。

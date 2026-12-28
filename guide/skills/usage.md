@@ -37,10 +37,10 @@ bash .agents/skills/writing-laravel-go-apps/scripts/docs-path.sh
 输出为已安装 `go.laravel.com` 模块内的 `docs` 绝对路径，例如：
 
 ```text
-C:\Users\...\go\pkg\mod\go.laravel.com@v0.3.0\docs
+<GOPATH>/pkg/mod/go.laravel.com@v0.3.0/docs
 ```
 
-> 提示：若本机 `go` 不在 `PATH`，可按 `backend/README.md` 的说明先设置 `GOROOT=/d/Work/go/.tools/go PATH=/d/Work/go/.tools/go/bin:$PATH`；`backend/scripts/build-binary.sh` 与 `backend/scripts/gen_plugin_imports.sh` 也会自动回退到 `../.tools/go/bin`。
+> 提示：需确保 `go 1.27` 已在 `PATH` 中；`backend/scripts/build-binary.sh` 与 `backend/scripts/gen_plugin_imports.sh` 在未找到 `go` 时会探测项目根目录下的 `../.tools/go/bin`。
 
 拿到 `<docs>` 后，先读 `<docs>/documentation.md` 的总目录，再按需打开具体指南。`writing-laravel-go-apps/SKILL.md` 给出的主题映射如下：
 

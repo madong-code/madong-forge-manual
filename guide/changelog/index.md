@@ -4,7 +4,7 @@
 
 ## 仓库现状
 
-`backend/` 与 `D:\Work\go` 下均**未提供 `CHANGELOG`、`CHANGELOG.md` 或等价的版本发布说明文件**。因此本节不虚构历史版本号、发布日期或变更条目，只记录可从源码直接核验的当前基线。
+项目根目录与 `backend/` 下均**未提供 `CHANGELOG`、`CHANGELOG.md` 或等价的版本发布说明文件**。因此本节不虚构历史版本号、发布日期或变更条目，只记录可从源码直接核验的当前基线。
 
 ## 当前版本基线
 
@@ -13,7 +13,7 @@
 | Go module | `madong` | `backend/go.mod` 第一行 |
 | Go 版本 | `go 1.27` | `backend/go.mod`、`backend/go.work`、`backend/plugin/go.mod` |
 | 框架依赖 | `go.laravel.com v0.3.0` | `backend/go.mod`、`backend/plugin/go.mod` |
-| 工作区 | `use ( . ./plugin )` | `backend/go.work` |
+| Go 工作区 | `use ( . ./plugin )`（主模块与插件子模块） | `backend/go.work` |
 | 本地替换 | `replace madong/plugin => ./plugin`（根）、`replace madong => ..`（plugin 子模块） | `backend/go.mod`、`backend/plugin/go.mod` |
 | 前端契约 | 共用契约前端 `template/admin` 的 315 个 `/adminapi` 接口条目 | `backend/AGENTS.md`、`backend/tests/fixtures/golden/route_contract.json`（315 条） |
 | 应用形态 | 单租户，无 `platform` 或租户层；按应用分组的四层架构 | `backend/AGENTS.md` |

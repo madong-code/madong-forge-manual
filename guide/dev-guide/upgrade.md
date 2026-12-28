@@ -2,9 +2,9 @@
 
 本节说明框架与模块依赖、数据库迁移、菜单同步、插件升级以及本地配置覆盖的升级约定。目标是保证升级过程可重复、可回滚配置，并且不破坏已发布的迁移历史。
 
-## 模块与工作区
+## 模块与 Go 工作区
 
-`backend/` 使用 Go 工作区管理主模块与插件子模块：
+`backend/` 使用 `go.work` 管理主模块与插件子模块：
 
 `backend/go.work`：
 
@@ -110,7 +110,7 @@ laravel madong:migrate-web-menu --full
 ## 升级后验证
 
 ```bash
-cd /d/Work/go/backend
+cd backend
 bash scripts/gen_plugin_imports.sh
 bash scripts/check.sh
 laravel route:list

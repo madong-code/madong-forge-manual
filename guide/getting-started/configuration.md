@@ -12,7 +12,7 @@
 3. MADONG_* 环境变量（最高优先级）
 ```
 
-`LoadFrom(base)` 先用 `loadEmbedded()` 载入默认 `Config`，再读取 `base/config.local.json`（若存在且 JSON 可解析）通过 `merge()` 合并非空字段，随后执行 `applyEnv(cfg)` 与 `normalize(cfg)`，最后缓存到 `current` 供 `config.Get()` 读取。相对路径由 `Config.Abs` 解析到 backend 根目录，共用契约前端路径由 `Config.ProjectPath` 解析（非 `binary` 模式且存在同级 `template` 目录时锚定到工作区根目录）。
+`LoadFrom(base)` 先用 `loadEmbedded()` 载入默认 `Config`，再读取 `base/config.local.json`（若存在且 JSON 可解析）通过 `merge()` 合并非空字段，随后执行 `applyEnv(cfg)` 与 `normalize(cfg)`，最后缓存到 `current` 供 `config.Get()` 读取。相对路径由 `Config.Abs` 解析到 backend 根目录，共用契约前端路径由 `Config.ProjectPath` 解析（非 `binary` 模式且存在同级 `template` 目录时锚定到项目根目录，即 `backend/` 的上一级）。
 
 > 提示：`config.local.json` 为可选文件，不在源码仓库中跟踪；适合本地覆盖路径而不改动 `config/app.json`。
 

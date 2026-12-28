@@ -24,7 +24,7 @@
 
 从零跑通本地后端环境的顺序：
 
-1. [3.2 源码获取与下载](guide/install/source.md) — 确认 `backend/` 与共用 `template/` 的工作区结构
+1. [3.2 源码获取与下载](guide/install/source.md) — 确认以项目根目录为起点的 `backend/` 与共用 `template/` 目录结构
 2. [3.3 环境要求](guide/install/environment.md) — Go 1.27、MySQL、Redis 可选、Node/pnpm（共用前端）
 3. [3.4 后端安装](guide/install/backend.md) — 配置 `.env`、构建并以 `--port 8500` 启动
 4. [3.5 安装向导](guide/install/wizard.md) — 通过 `/install` 建表、初始化数据、创建管理员

@@ -23,7 +23,7 @@ for _, kind := range []string{"controller", "service", "model", "enum"} {
 
 > 注意：这些命令以当前工作目录为相对根路径生成文件，应在 `backend/`（或对应应用目录）下按目标层次执行；生成的是最小骨架，需按四层架构补充实际实现与注册。
 
-`make:migration`、`make:command`、`make:job` 由已安装的 `go.laravel.com v0.3.0` 框架提供，不在 `backend/apps/commands/make/make.go` 中定义；工作区技能文档 `backend/.agents/skills/database-and-models/SKILL.md` 与 `backend/.agents/skills/queues-and-workflows/SKILL.md` 给出了用法示例：
+`make:migration`、`make:command`、`make:job` 由已安装的 `go.laravel.com v0.3.0` 框架提供，不在 `backend/apps/commands/make/make.go` 中定义；技能文档 `backend/.agents/skills/database-and-models/SKILL.md` 与 `backend/.agents/skills/queues-and-workflows/SKILL.md` 给出了用法示例：
 
 ```bash
 laravel make:migration create_posts_table

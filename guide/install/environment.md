@@ -1,6 +1,6 @@
 # 3.3 环境要求
 
-本节列出运行与开发 `backend` 所需的 Go、MySQL、Redis、Node/pnpm 与热重载工具，并给出本机 Go 工具链路径与安装向导的环境检测口径。
+本节列出运行与开发 `backend` 所需的 Go、MySQL、Redis、Node/pnpm 与热重载工具，并给出 Go 工具链配置方式与安装向导的环境检测口径。
 
 ## 运行环境要求
 
@@ -23,25 +23,23 @@
 | Air | 热重载，`bash scripts/dev.sh` 使用 `air -c .air.toml` | `backend/scripts/dev.sh`、`backend/.air.toml`；安装命令 `go install github.com/air-verse/air@latest` |
 | `laravel` CLI（可选） | 直接运行 `laravel route:list` 等命令；未安装时用 `go run . <command>` | `backend/AGENTS.md`、`backend/README.md` |
 
-## 本机 Go 工具链路径
+## Go 工具链
 
-本机 Go 位于 `D:\Work\go\.tools\go\bin`。在 Git Bash 中设置：
+安装 Go `1.27` 并加入系统 `PATH` 后验证：
 
 ```bash
-GOROOT=/d/Work/go/.tools/go PATH=/d/Work/go/.tools/go/bin:$PATH export GOROOT PATH
 go version
 go build ./...
 ```
 
-若使用 PowerShell：
+若使用 PowerShell 临时指定：
 
 ```powershell
-$env:GOROOT = "D:\Work\go\.tools\go"
-$env:PATH = "D:\Work\go\.tools\go\bin;$env:PATH"
+$env:PATH = "<Go 安装目录>\bin;$env:PATH"
 go version
 ```
 
-`backend/scripts/build-binary.sh` 在未找到 `go` 时会自动探测 `$WORKSPACE/.tools/go/bin`（即 `D:\Work\go\.tools\go\bin`）。
+`backend/scripts/build-binary.sh` 在未找到 `go` 时会自动探测项目根目录下的 `$WORKSPACE/.tools/go/bin`（可选的工具链放置位置）。
 
 ## 端口与目录权限
 

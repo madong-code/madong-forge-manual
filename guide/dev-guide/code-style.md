@@ -57,7 +57,7 @@
 ## 提交前检查清单
 
 ```bash
-cd /d/Work/go/backend
+cd backend
 gofmt -w .
 bash scripts/gen_plugin_imports.sh
 bash scripts/check.sh

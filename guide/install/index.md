@@ -6,8 +6,8 @@
 
 | 序号 | 条件 | 验证方式 |
 | --- | --- | --- |
-| 1 | 工作区包含 `backend/`、`template/admin/`、`template/web/`，且 `backend/go.work` 与 `backend/plugin/go.mod` 齐全 | 见 [3.2 源码获取与下载](./source.md) |
-| 2 | Go `1.27` 工具链；本机路径 `D:\Work\go\.tools\go\bin` | `go version`，见 [3.3 环境要求](./environment.md) |
+| 1 | 项目根目录包含 `backend/`、`template/admin/`、`template/web/`，且 `backend/go.work` 与 `backend/plugin/go.mod` 齐全 | 见 [3.2 源码获取与下载](./source.md) |
+| 2 | Go `1.27` 工具链（已加入 `PATH`） | `go version`，见 [3.3 环境要求](./environment.md) |
 | 3 | MySQL 服务可连接，账号具备创建数据库与建表权限 | `DATABASE_URL` 指向的实例可用 |
 | 4 | Redis 可选（默认 `CACHE_STORE=database`、`QUEUE_CONNECTION=database`） | 安装探测失败不会阻断安装 |
 | 5 | `backend/` 目录可读写：`.env`、`storage/`、`storage/plugin/`、`storage/app/public/`、`public/install/` | `GET /adminapi/install/environment` 检查目录权限 |
@@ -17,7 +17,7 @@
 
 | 步骤 | 操作 | 对应文档 |
 | --- | --- | --- |
-| 1 | 确认工作区目录结构与 `go.work` / `go.mod` 模块关系 | [3.2 源码获取与下载](./source.md) |
+| 1 | 确认项目根目录结构与 `go.work` / `go.mod` 模块关系 | [3.2 源码获取与下载](./source.md) |
 | 2 | 安装 Go 1.27、MySQL、可选 Redis、Node/pnpm、可选 Air | [3.3 环境要求](./environment.md) |
 | 3 | 配置 `backend/.env`（`DATABASE_URL`、`APP_URL`、`JWT_*`、`CACHE_STORE` 等），执行 `go build ./...` 与 `go run . serve --port 8500` | [3.4 后端安装](./backend.md) |
 | 4 | 浏览器访问 `http://127.0.0.1:8500/install`，按向导完成协议、环境检测、模式选择、数据库配置与安装 | [3.5 安装向导](./wizard.md) |

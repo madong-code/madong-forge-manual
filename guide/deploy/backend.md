@@ -6,10 +6,10 @@
 
 | 条件 | 说明 |
 | --- | --- |
-| Go 工具链 | `backend/go.mod` 与 `backend/go.work` 声明 `go 1.27`；若 `go` 不在 `PATH`，脚本自动回退到 `../.tools/go/bin`（同时设置 `GOROOT`） |
+| Go 工具链 | `backend/go.mod` 与 `backend/go.work` 声明 `go 1.27`；若 `go` 不在 `PATH`，脚本自动探测项目根目录下的 `../.tools/go/bin`（同时设置 `GOROOT`） |
 | `template/admin` | 构建机必须存在 `../template/admin`，否则脚本报错 `template/admin is required on the build machine to bake plugin pages` 并退出 |
 | `pnpm` | 用于构建 `template/admin` 前端资源并拷贝到 `backend/public/admin` |
-| 工作目录 | 在 `backend/` 下执行 `bash scripts/build-binary.sh` |
+| 工作目录 | 在项目根目录的 `backend/` 下执行 `bash scripts/build-binary.sh` |
 
 ## build-binary.sh 流程
 
@@ -17,8 +17,8 @@
 
 | 步骤 | 命令 / 动作 | 目的 |
 | --- | --- | --- |
-| 1 | 定位 `ROOT`、`WORKSPACE`、`TPL_ADMIN="$WORKSPACE/template/admin"` | 确定 backend 与共用契约前端路径 |
-| 2 | 检查 `go`；缺失时使用 `$WORKSPACE/.tools/go/bin` | 兼容本机工具链位置 |
+| 1 | 定位 `ROOT`、`WORKSPACE`、`TPL_ADMIN="$WORKSPACE/template/admin"` | 确定 backend 与项目根目录下的共用契约前端路径 |
+| 2 | 检查 `go`；缺失时探测 `$WORKSPACE/.tools/go/bin` | 兼容按约定放在项目根目录下的工具链 |
 | 3 | 检查 `$TPL_ADMIN` 目录存在 | 没有共用契约前端就无法烘焙插件 Vue 页面 |
 | 4 | `bash scripts/gen_plugin_imports.sh` | 扫描 `plugin/` Go 子模块中所有同时含 `config/plugin.json` 与 `register.go` 的包，生成 `backend/bootstrap/plugin_imports.go` |
 | 5 | `gofmt -w bootstrap/plugin_imports.go` | 格式化生成文件 |

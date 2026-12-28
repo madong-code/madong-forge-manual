@@ -16,7 +16,7 @@ go list -m -f '{{.Version}}{{if .Replace}} (replaced by {{.Replace.Path}}){{end}
 
 ## 2. go.mod / go.work 与插件子模块
 
-工作区由 `backend/go.work` 统一管理：
+Go 工作区由 `backend/go.work` 统一管理（主模块与插件子模块）：
 
 ```text
 go 1.27

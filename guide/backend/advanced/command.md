@@ -79,7 +79,7 @@ type Entry struct {
 
 `backend/main.go` 仅调用 `laravel.Run(bootstrap.Options())`。`go.laravel.com` 自带框架级命令（如 `serve`、`route:list`、`list`、`migrate`、`migrate:status`、`db:seed`、`schedule:run`），与 `apps/commands` 注册的命令一起由 `backend/apps/admin/admin.go` 的 `app.Commands(commands.Commands()...)` 挂载：
 
-开发期推荐用 `bash scripts/cli.sh <command>`（自动发现插件、自动识别 `../.tools/go/bin/go`，无需预构建 `madong.exe`）；`madong.exe` 仅由 `bash scripts/build-binary.sh` 的 `go build -o madong.exe .` 产出，名称与 Go `module` 名无关：
+开发期推荐用 `bash scripts/cli.sh <command>`（自动发现插件、未找到 `go` 时自动探测项目根目录下的 `../.tools/go/bin/go`，无需预构建 `madong.exe`）；`madong.exe` 仅由 `bash scripts/build-binary.sh` 的 `go build -o madong.exe .` 产出，名称与 Go `module` 名无关：
 
 ```bash
 bash scripts/cli.sh list

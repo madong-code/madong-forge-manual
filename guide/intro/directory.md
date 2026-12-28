@@ -1,6 +1,6 @@
 # 1.4 目录结构
 
-本节给出 `backend/` 的完整目录树与逐项说明，路径均相对工作区根目录 `D:\Work\go`；目录划分遵循 `backend/AGENTS.md` 与 `backend/README.md` 的约定。
+本节给出 `backend/` 的完整目录树与逐项说明，路径均以项目根目录为起点；目录划分遵循 `backend/AGENTS.md` 与 `backend/README.md` 的约定。
 
 ## 根目录概览
 

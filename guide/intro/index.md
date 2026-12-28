@@ -44,7 +44,7 @@ func main() {
 
 ## 与共用契约前端的关系
 
-工作区根目录 `D:\Work\go` 下并列放置 `backend/`、`template/admin/`、`template/web/`：
+以项目根目录为起点，`backend/`、`template/admin/`、`template/web/` 并列放置：
 
 - `template/admin` 是共用契约前端的 Vue Vben 管理端，开发期通过 `pnpm dev`（`VITE_NITRO_MOCK=false`）将 `/adminapi` 指向 `127.0.0.1:8500`；构建产物在 `template/admin/dist`，后端通过 `/admin` 提供静态服务。
 - `template/web` 是共用契约前端的会员端，与 `apps/api` 的前台站点接口配套。

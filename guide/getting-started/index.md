@@ -1,22 +1,17 @@
 # 2.1 快速开始
 
-本节给出在已具备 MySQL 与本机 Go 工具链的环境中构建、启动并验证 `backend` 的最短路径，同时列出日常使用的框架命令与默认管理员账号。
+本节给出在已具备 MySQL 与 Go 1.27 工具链的环境中构建、启动并验证 `backend` 的最短路径，同时列出日常使用的框架命令与默认管理员账号。
 
 ## 前置条件
 
 | 项目 | 要求 |
 | --- | --- |
-| Go 工具链 | `go 1.27`，本机路径 `D:\Work\go\.tools\go\bin` |
+| Go 工具链 | `go 1.27`，需已加入 `PATH` |
 | MySQL | `.env` 中 `DATABASE_URL=mysql://root:root@127.0.0.1:3306/madong_go` 可达 |
 | Redis | 可选；`CACHE_STORE=database`、`QUEUE_CONNECTION=database`，Redis 仅用于缓存/队列/JWT 前缀等扩展场景 |
-| 工作目录 | `D:\Work\go\backend`（`.env` 位于进程工作目录，安装锁写入 `storage/install.lock`） |
+| 工作目录 | 项目根目录下的 `backend/`（`cd backend`；`.env` 位于进程工作目录，安装锁写入 `storage/install.lock`） |
 
-> 提示：如果系统 PATH 中没有 `go`，每次执行 Go 命令前先设置 `GOROOT` 与 `PATH`，详见 [1.2 技术栈](../intro/tech-stack.md)。
-
-```bash
-export GOROOT=/d/Work/go/.tools/go
-export PATH=/d/Work/go/.tools/go/bin:$PATH
-```
+> 提示：执行 Go 命令前请确认 `go 1.27` 已在系统 `PATH` 中（可用 `go version` 验证），详见 [1.2 技术栈](../intro/tech-stack.md)。
 
 ## 构建与启动
 

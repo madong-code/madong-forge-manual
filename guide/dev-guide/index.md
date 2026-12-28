@@ -1,6 +1,6 @@
 # 8.1 开发流程
 
-本节介绍 `backend/` 的日常开发入口：通过 `scripts/dev.sh` 自动烘焙插件并启动 Air 热重载，通过 `scripts/check.sh` 执行统一质量门禁与架构边界检查。所有路径相对 `D:\Work\go`。
+本节介绍 `backend/` 的日常开发入口：通过 `scripts/dev.sh` 自动烘焙插件并启动 Air 热重载，通过 `scripts/check.sh` 执行统一质量门禁与架构边界检查。下文路径均以项目根目录为起点。
 
 ## 本地开发启动
 

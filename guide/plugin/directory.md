@@ -48,7 +48,7 @@ backend/plugin/{key}/
 
 ## 关键路径解析（core/plugin/paths.go）
 
-`core/plugin/paths.go` 定义了 `Paths{Base, Project}`，其中 `Base` 为后端根目录，`Project` 为包含 `template/` 的工作区根目录（`filepath.Dir(basePath)`）。主要方法：
+`core/plugin/paths.go` 定义了 `Paths{Base, Project}`，其中 `Base` 为后端根目录，`Project` 为包含 `template/` 的项目根目录（`filepath.Dir(basePath)`，即 `backend/` 的上一级）。主要方法：
 
 | 方法 | 解析结果（相对 `backend/`） |
 | --- | --- |

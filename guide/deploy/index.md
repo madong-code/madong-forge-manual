@@ -36,7 +36,7 @@
 | `CACHE_STORE` | `database` | 缓存与调度锁使用的驱动 |
 | `DB_CACHE_TABLE` / `DB_CACHE_LOCK_CONNECTION` / `DB_CACHE_LOCK_TABLE` | `cache` / 空 / `cache_locks` | 数据库缓存与锁表 |
 | `QUEUE_CONNECTION` | `database` | 队列连接（当前应用任务列表为空，属预留） |
-| `FILESYSTEM_DISK` | `local` | 本地上传磁盘 |
+| `FILESYSTEM_DISK` | `local` | 框架默认磁盘；项目实际上传驱动以数据库 `sys_config` 的 `upload.mode` 为准（见 [5.6 文件上传](../backend/advanced/upload.md)） |
 | `SESSION_DRIVER` | 空 | 无状态后台 API 不使用会话 |
 | `LOG_CHANNEL` / `LOG_LEVEL` | `stderr` / `info` | 日志通道与级别 |
 | `SERVER_HOST` / `SERVER_PORT` | `0.0.0.0` / `8500` | 框架监听地址与端口；框架默认 `127.0.0.1:8000` |
@@ -59,7 +59,11 @@
 | `MADONG_PLUGIN_WEB_TEMPLATE` | `plugin.web_template` | `template/web/app/plugin` |
 | `MADONG_LANG_DEFAULT` | `lang.default` | `zh_CN` |
 | `MADONG_LANG_LOCALES` | `lang.locales`（逗号分隔） | `zh_CN,en` |
-| `MADONG_UPLOAD_ROOT` | `upload.root` | `storage/app/public` |
+| `MADONG_UPLOAD_ROOT` | `upload.root` | `storage/app/public`（仅 `local` 驱动使用；云驱动按对象存储桶保存） |
+
+### 第三方对象存储
+
+上传驱动不在 `.env` 中配置，而在后台「系统配置」里维护：`sys_config` 的 `upload.mode` 选择 `local` / `oss` / `cos` / `qiniu` / `s3`，对应 `code=<mode>` 的配置行保存密钥、Bucket、Endpoint/Region、访问域名、`dirname` 与 `is_private`。默认种子位于 `backend/database/seeders/data/config/config.json`。切换为云驱动后无需共享 `backend/storage/app/public/`，但需保证服务器可访问厂商 Endpoint；启用 `is_private` 时前端会通过匿名 `POST /system/files/access-urls` 换取 15 分钟签名直链。详见 [5.6 文件上传](../backend/advanced/upload.md)。
 
 ## 静态资源与可写目录清单
 
@@ -68,7 +72,7 @@
 | `backend/public/admin/` | `/admin`、`/admin/*` 及 `/js/*`、`/css/*`、`/_app.config.js` | Vue Vben Admin 生产构建产物，由 `shared.SPAHandler` 提供 |
 | `backend/public/install/` | `/install`、`/install/*` | 安装向导静态 SPA；其 API/SSE 在 `/adminapi/install/*` |
 | `backend/public/logo.png`、`backend/public/favicon.ico` | `/logo`、`/logo.png`、`/favicon.ico` | 站点图标，缺失时回落 `public/install/` 内副本 |
-| `backend/storage/app/public/` | `/upload/{path...}` | 上传文件根目录，需可写并在多实例间共享或持久化 |
+| `backend/storage/app/public/` | `/upload/{path...}` | `local` 驱动的上传文件根目录，需可写并在多实例间共享或持久化；切换 oss/cos/qiniu/s3 后云端对象无需此目录 |
 | `backend/storage/plugin/` | 插件引擎运行时 | `backup/`、`trash/`、`temp/`、安装标记与发布包，需可写 |
 | `backend/config/app.json` | 由 `backend/config/config.go` 内嵌 | 默认配置；`config.local.json` 可覆盖，二者随二进制内嵌/读取 |
 

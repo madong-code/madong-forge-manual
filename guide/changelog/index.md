@@ -26,6 +26,7 @@
 | 官方容器文件 | 未提供 Dockerfile / docker-compose.yml | 仓库文件清单，详见 [10.6 Docker 部署说明](../deploy/docker.md) |
 | 队列/事件 | `jobs.All`、`listeners.All` 为空切片，仅预留 | `backend/apps/admin/jobs/jobs.go`、`backend/apps/admin/listeners/listeners.go` |
 | MCP 扩展 | `core/mcp` 协议内核 + `apps/admin/mcp` 6 个内置工具 + 插件注册 + HTTP/STDIO | `backend/core/mcp/`、`backend/apps/admin/mcp/`、`backend/config/mcp.json`，详见 [6.1 MCP 工具现状](../backend/mcp/index.md) |
+| 上传存储 | `StorageDriver` 抽象 + local / oss / cos / qiniu / s3 五种驱动、私有签名 URL | `backend/apps/admin/services/files/storage*.go`，详见 [5.6 文件上传](../backend/advanced/upload.md) |
 
 > 提示：315 指的是接口契约快照 `backend/tests/fixtures/golden/route_contract.json` 中的条目数；`go run . route:list --json` 输出的是按框架路由表合并后的路由条目，两者统计口径不同。
 

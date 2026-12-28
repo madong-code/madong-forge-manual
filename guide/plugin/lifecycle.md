@@ -15,7 +15,7 @@
 | 35 | 安装检查 | 调用 `CheckInstall`，`OverallStatus != "success"` 则发送 error 并中止 |
 | 50 | 执行迁移与种子 | `RunMigrations`（编译期 Go 迁移或版本化 `*.up.sql` + `*.json` 种子） |
 | 60 | 安装菜单 | `InsertPluginMenus` |
-| 68 | 模板落盘 | `CopyTemplates`，统计 `Pending` 标记 |
+| 68 | 模板落盘 | `CopyTemplates` 遍历 `admin`/`web` 与独立客户端端点，统计 `Pending` 标记 |
 | 80 | 合并插件依赖 | `mergeDependencies` → `MergeNpm` / 依赖状态汇总 / `Registry.Register` |
 | 90 | 创建安装标记 | `NewInstalled(manifest)` 与 `marker.Save` |
 | 95 | 安装标记创建成功 | `upsertSysPlugin` 写入/刷新 `sys_plugin`，`logPluginAction(ctx, key, "install", "", version)` 写 `sys_plugin_log` |
@@ -32,7 +32,7 @@
 | 10 | 插件卸载开始 | `LoadManifest` |
 | 30 | 回滚迁移 | 仅当 `manifest.Uninstall.DropTables == true`：`RollbackMigrations`（Go 迁移 `Down` 或 `*.down.sql` 逆序回滚） |
 | 40 | 卸载菜单 | `ClearPluginMenus` 硬删除 `source='plugin:{key}'` |
-| 55 | 清理前端资源 | `DeleteTemplates` |
+| 55 | 清理前端资源 | `DeleteTemplates` 清理 `admin`/`web` 与独立客户端端点 |
 | 65 | 移除依赖声明 | `removeDependencies` → `RemoveNpm` + `Registry.Release` |
 | 90 | 删除安装配置 | `RemoveInstalled`；`sys_plugin.installed_at` 置空 |
 | completed | 插件卸载成功 | `logPluginAction(ctx, key, "uninstall", manifest.Version, "")` |

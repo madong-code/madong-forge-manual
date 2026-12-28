@@ -48,7 +48,24 @@
 3. `copyDir` 递归复制源文件；随后比较源与目标普通文件数，若 `targetCount < sourceCount` 则置 `TemplateResult.Pending = true`。
 4. `Install` 汇总所有 `Pending`，写入 `installed.json` 的 `templates_pending`；下次安装时以进度 2「检测到上次安装模板未完全落盘，重新部署模板」触发自愈。
 
-`DeleteTemplates(p, key)` 在卸载时直接删除两个目标目录（不存在则忽略）；二进制模式直接返回 `nil`。
+`DeleteTemplates(p, key)` 在卸载时遍历同一端点集合删除目标目录（不存在则忽略）；二进制模式直接返回 `nil`。
+
+## 独立客户端端点（cms / h5 / uniapp 等）
+
+除内置的 `admin`、`web` 外，插件可自带独立客户端前端（对齐 PHP `madong-plugin:transfer` 与 `Install.php resolveExtraTarget`）：
+
+```json
+{
+  "template": {
+    "cms": "template/cms/src/plugin",
+    "h5": "custom/h5/src/plugin"
+  }
+}
+```
+
+- **声明与自动发现**：`Paths.TemplateEndpoints` 返回 `admin`、`web` 加上 `manifest.template` 声明的额外端点，以及 `resource/template/<endpoint>` 下实际存在的目录（端点名仅允许字母、数字、`_`、`-`，拒绝路径穿越），额外端点按名称排序保证顺序确定。
+- **默认目标**：未在 `template` 中声明的额外端点回退为 `template/{endpoint}/src/plugin/{key}`（例如 `resource/template/uniapp` → `template/uniapp/src/plugin/{key}`）；显式声明 `template.<endpoint>` 时以声明值为基准，仍追加 `{key}`。部署级覆盖 `MADONG_PLUGIN_ADMIN_TEMPLATE` / `MADONG_PLUGIN_WEB_TEMPLATE` 仅作用于 `admin` / `web`，不会误伤独立客户端端点。
+- **安装与卸载**：`CopyTemplates` / `DeleteTemplates` / `CheckInstall` 均使用同一端点集合，安装时逐个落盘并校验文件数（`templates_pending`），卸载时逐个清理；源目录不存在的端点自动跳过。
 
 > 提示：`quarantine` 采用「重命名隔离、永不直接删除」，便于安装失败时手工恢复。
 

@@ -90,7 +90,7 @@ backend/plugin/{key}/
 | `support_app` | json.RawMessage | 支持数组、单字符串或逗号分隔字符串；归一化后用于依赖插件检查 |
 | `require.plugins` | []string | 依赖插件列表 |
 | `npm_require.admin` / `.web` / `.common` | map | 前端 npm 依赖声明 |
-| `template.admin` / `.web` | map[string]string | 独立模板落盘基准目录（相对项目根，追加 `{key}`）；例如 `template/standalone/plugin` |
+| `template.<endpoint>` | map[string]string | 模板落盘基准目录（相对项目根，追加 `{key}`）：内置 `admin`/`web` 及独立客户端端点如 `cms`/`h5`/`uniapp`；未声明的额外端点默认 `template/{endpoint}/src/plugin`，见 [7.6 共用契约前端与资源](frontend-plugin.md) |
 | `resource.template` | string | 插件内前端资源根目录，默认 `resource/template` |
 | `uninstall.drop_tables` | bool | 卸载时是否执行迁移回滚 |
 | `uninstall.remove_dependencies` | bool | 卸载时是否移除依赖声明 |

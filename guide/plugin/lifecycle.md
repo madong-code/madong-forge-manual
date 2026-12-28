@@ -116,4 +116,6 @@ HTTP 层还提供 `GET /plugin/{key}/upgrade-logs`（`backend/apps/admin/handler
 
 打包与导出始终沿用插件的 `.gitignore` 忽略列表（`config/installed.json` 永不入包）；产物落在 `backend/storage/plugin/`（`<key>.zip`、`<key>.release.json`、`batch_<timestamp>.zip`）。
 
-> 注意：升级迁移为 forward-only，新增 `*.up.sql` 时不要修改已执行的迁移文件；配套 `*.down.sql` 用于卸载回滚。数据库与菜单细节见 [7.5 插件数据库与菜单](database.md)。
+> 创建插件（`POST /plugin/develop`）时，`icon`、`cover` 可传前端头像上传返回的 `/upload/avatar/...` 路径（映射到 `backend/storage/app/public/...`）、data URI 或原始 base64；图片无法解析时回退占位 PNG，创建失败会自动清理半成品插件目录，避免后续提示「插件目录已存在」。插件包及其 `tests/` 归属插件目录、随插件包分发，不随主仓库提交。
+
+> 注意：升级迁移为 forward-only，新增 `resource/database/migrations/*.go` 编译期迁移（或动态安装回退用的 `*.up.sql`）时不要修改已执行的迁移版本；Go 迁移的 `Down`（或 `*.down.sql`）用于卸载回滚。数据库与菜单细节见 [7.5 插件数据库与菜单](database.md)。

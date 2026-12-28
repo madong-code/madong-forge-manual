@@ -20,7 +20,7 @@
 | 1 | 定位 `ROOT`、`WORKSPACE`、`TPL_ADMIN="$WORKSPACE/template/admin"` | 确定 backend 与项目根目录下的共用契约前端路径 |
 | 2 | 检查 `go`；缺失时探测 `$WORKSPACE/.tools/go/bin` | 兼容按约定放在项目根目录下的工具链 |
 | 3 | 检查 `$TPL_ADMIN` 目录存在 | 没有共用契约前端就无法烘焙插件 Vue 页面 |
-| 4 | `bash scripts/gen_plugin_imports.sh` | 扫描 `plugin/` Go 子模块中所有同时含 `config/info.json`（兼容 `config/plugin.json`） 与 `register.go` 的包，生成 `backend/bootstrap/plugin_imports.go` |
+| 4 | `bash scripts/gen_plugin_imports.sh` | 扫描 `plugin/` Go 子模块中已纳入 Git 管理（未被 `.gitignore` 忽略）、且同时含 `config/info.json`（兼容 `config/plugin.json`） 与 `register.go` 的包，生成 `backend/bootstrap/plugin_imports.go` |
 | 5 | `gofmt -w bootstrap/plugin_imports.go` | 格式化生成文件 |
 | 6 | 从 `MarkBaked(...)` 行提取插件 key 列表 `KEYS` | 供后续拷贝插件 Vue 与校验使用 |
 | 7 | `mkdir -p "$TPL_ADMIN/src/plugin" "$ROOT/public/admin"` | 准备插件前端目录与静态输出目录 |

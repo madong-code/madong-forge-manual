@@ -83,7 +83,7 @@ go run . cache:clear
 
 **现象**：访问 `/install` 时提示「系统已安装，请勿重复安装」，或 `/install/check` 返回 `{"installed":true,"install_time":...}`。
 
-**原因**：`backend/apps/install/services/install/doc.go` 的 `IsInstalled()` 综合判断 `APP_INSTALLED` / `APP_ALLOW_INSTALL` 环境变量与锁文件；锁文件优先为应用根目录（优先 `APP_BASE_PATH`，默认 `.`）下的 `storage/install.lock` 普通文件，同时兼容旧版根目录 `install.lock`，防止重复迁移与播种。`backend/apps/install/services/install/agreement.go` 的 `Check()` 与 `install.go` 的 `Run()` 都据此锁定安装流程；安装完成时由 `WriteLock(installTime)` 写入 `storage/install.lock` 的安装时间。两个锁路径均在 `backend/.gitignore` 中被忽略。
+**原因**：`backend/apps/install/services/install/doc.go` 的 `IsInstalled()` 综合判断 `APP_INSTALLED` / `APP_ALLOW_INSTALL` 环境变量与锁文件；锁文件优先为应用根目录（优先 `APP_BASE_PATH`，默认 `.`）下的 `storage/install.lock` 普通文件，同时兼容旧版根目录 `install.lock`，防止重复迁移与播种。`backend/apps/install/services/install/agreement.go` 的 `Check()` 与 `install.go` 的 `Run()` 都据此锁定安装流程；安装完成时由 `WriteLock(installTime)` 写入 `storage/install.lock` 的安装时间。`backend/.gitignore` 仅忽略 `storage/install.lock`；旧版根目录锁已不再加入忽略规则。
 
 **处理**：
 

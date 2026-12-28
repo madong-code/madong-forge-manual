@@ -31,6 +31,8 @@ backend/plugin/{key}/
 ├── public/
 │   ├── icon.png
 │   └── cover.png
+├── tests/
+│   └── plugin_test.go                          # 插件代码测试与脚本唯一归属目录
 └── internal/
     ├── handlers/
     │   ├── admin/note/note.go
@@ -44,7 +46,7 @@ backend/plugin/{key}/
         └── en/common.json
 ```
 
-> 提示：`internal/` 是 Go 编译器强制的可见性边界：宿主代码与其他插件都不能导入 `backend/plugin/{key}/internal/` 下的包，跨插件交互须通过 `core/plugin` 注册完成。
+> 提示：`internal/` 是 Go 编译器强制的可见性边界：宿主代码与其他插件都不能导入 `backend/plugin/{key}/internal/` 下的包，跨插件交互须通过 `core/plugin` 注册完成。插件代码测试与相关测试脚本归属插件目录 `tests/`（单文件 `plugin_test.go`），不在 `internal/` 各板块或主仓库 `backend/tests/` 下散落插件测试。
 
 ## 关键路径解析（core/plugin/paths.go）
 

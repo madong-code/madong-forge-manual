@@ -70,7 +70,7 @@ backend/.agents/skills/
 
 - 优先写 HTTP 功能测试（`client.Get`、`client.Post`、`client.PostJSON` 等），用 `queuetest.New`、`mailtest.New` 等 fake 隔离副作用，测试真实行为而不是框架内部。
 - 保持 `laraveltest.RefreshDatabase` 开启，不硬编码自增 ID；job、listener 和调度逻辑在独立测试文件中直接调用。
-- 本仓库的测试集中在 `backend/tests/feature/`，并包含 `backend/tests/fixtures/golden/` 接口契约基线快照。
+- 本地回归测试集中在 `backend/tests/feature/`（被 `.gitignore` 忽略，不随主仓库提交）；主仓库仅保留框架测试基线 `backend/tests/tests.go` 与 `backend/tests/fixtures/golden/` 接口契约快照，插件测试归属 `backend/plugin/<key>/tests/`。
 
 ### inertia-frontend
 

@@ -58,4 +58,4 @@
 - 匿名身份仅可见 `tool_catalog` 与 `demo_notes_count`；
 - 内置开发密钥 `dev-editor-key-local` 或超级管理员 JWT 可访问全部 7 个工具（6 内置 + 1 插件）；
 - 普通管理员 JWT 仅可见其 `mcp:*` 权限码对应的工具；
-- 端到端断言位于 `backend/tests/feature/mcp_test.go`，核心协议与鉴权单测位于 `backend/core/mcp/mcp_test.go`。
+- 端到端断言位于本地 `backend/tests/feature/mcp_test.go`（不随主仓库提交），核心协议与鉴权单测位于 `backend/core/mcp/mcp_test.go`。

@@ -11,6 +11,8 @@
 | `backend/tests/fixtures/golden/` | 接口契约基线快照：`get_responses.json`、`route_contract.json`、`dict_enum_options.json` |
 | `backend/core/plugin/ignore_test.go`、`backend/apps/shared/middleware/lang_test.go` 等 | 单元测试 |
 
+> 注意：`backend/.gitignore` 忽略 `tests/*`，主仓库仅保留框架测试基线 `tests/tests.go` 与 `tests/fixtures/`；`tests/feature/*_test.go` 属于本地回归测试脚本，不随主仓库提交（可用 `git show HEAD:backend/tests/feature/<file>` 找回历史用例）。插件代码测试与测试脚本归属对应插件目录 `backend/plugin/<key>/tests/plugin_test.go`，随插件包分发，不放主仓库 `backend/tests/`。
+
 常用命令（`backend/AGENTS.md`）：
 
 ```bash

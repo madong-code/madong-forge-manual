@@ -14,7 +14,7 @@
 | 命令行入口 | 命令中心 `madong-plugin:*` 组（含同步/导出/批量） | `backend/apps/commands/plugin/plugin.go`、`backend/apps/commands/plugin/batch.go` |
 | 同步源 / 导出 / 全选打包 | `SyncSource` / `ExportZip` / `BatchBuild` / `BatchInstall` / `BatchUninstall` | `backend/core/plugin/batch.go`、`backend/apps/admin/handlers/plugin/batch.go`；zip 产物落在 `storage/plugin/` |
 
-> 提示：示例插件 `backend/plugin/madong_demo/` 是完整的参考实现，涵盖四层 Go 代码、迁移与种子、菜单、多语言、前端资源与编译期扩展注册，建议先通读该目录再开发新插件。
+> 提示：示例插件 `backend/plugin/madong_demo/` 是完整的参考实现，涵盖四层 Go 代码、迁移与种子、菜单、多语言、前端资源与编译期扩展注册，建议先通读该目录再开发新插件。插件包及其 `tests/` 由插件管理器分发（被主仓库 `.gitignore` 忽略），不随主仓库提交。
 
 ## 示例插件 madong_demo
 
@@ -43,11 +43,11 @@
 
 ## 开发路径
 
-1. 按 [7.2 插件目录结构](directory.md) 准备 `config/`、`resource/`、`public/`、`internal/` 与 `register.go`。
-2. 按 [7.4 后端扩展注册](backend-plugin.md) 编写四层代码与 `register.go`，再运行 `scripts/gen_plugin_imports.sh` 烘焙插件包。
-3. 按 [7.5 插件数据库与菜单](database.md) 编写版本化 `*.up.sql` / `*.down.sql`、JSON 种子与 `resource/data/menu/admin.json`。
+1. 按 [7.2 插件目录结构](directory.md) 准备 `config/`、`resource/`、`public/`、`internal/`、`register.go` 与 `install.go`；后台 `POST /plugin/develop` 脚手架按框架示例自动生成为这一结构，不生成 SQL 文件。
+2. 按 [7.4 后端扩展注册](backend-plugin.md) 编写四层代码与 `register.go`，在 `install.go` 中按需重写安装/卸载钩子，再运行 `scripts/gen_plugin_imports.sh` 烘焙插件包。
+3. 按 [7.5 插件数据库与菜单](database.md) 编写 `resource/database/migrations/*.go` 版本化 Go 迁移、JSON 种子与 `resource/data/menu/admin.json`（仅在无需编译烘焙的动态安装场景才回退到 `*.up.sql` / `*.down.sql`）。
 4. 按 [7.6 共用契约前端与资源](frontend-plugin.md) 放置 `resource/template/{admin,web}` 与 `public/` 图标资源。
-5. 按 [7.3 安装与卸载生命周期](lifecycle.md) 或 [7.7 插件命令](command.md) 安装并验证。
+5. 在 `tests/plugin_test.go` 编写插件统一测试（不在 `internal/` 各板块散落 `*_test.go`），再按 [7.3 安装与卸载生命周期](lifecycle.md) 或 [7.7 插件命令](command.md) 安装并验证。
 
 > 注意：`backend/AGENTS.md` 与 `backend/scripts/check.sh` 对插件施加了与主应用相同的架构边界检查，且禁止跨插件导入 `internal/` 包。插件间交互应通过 `core/plugin` 的注册表完成。
 

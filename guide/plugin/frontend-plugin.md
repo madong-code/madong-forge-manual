@@ -39,7 +39,7 @@
 }
 ```
 
-`template.<endpoint>` 为相对项目根目录的基准目录，落盘时追加 `{key}`；`resource.template` 覆盖插件内前端资源根目录（默认 `resource/template`）。优先级为：`backend/config.local.json` 或 `MADONG_PLUGIN_ADMIN_TEMPLATE` / `MADONG_PLUGIN_WEB_TEMPLATE` 显式部署覆盖 > 插件清单 `template` > `config/app.json` 默认；示例配置见 `backend/plugin/madong_demo/config/plugin.json`。
+`template.<endpoint>` 为相对项目根目录的基准目录，落盘时追加 `{key}`；`resource.template` 覆盖插件内前端资源根目录（默认 `resource/template`）。优先级为：`backend/config.local.json` 或 `MADONG_PLUGIN_ADMIN_TEMPLATE` / `MADONG_PLUGIN_WEB_TEMPLATE` 显式部署覆盖 > 插件清单 `template` > `config/app.json` 默认；示例配置见插件包 `backend/plugin/madong_demo/config/info.json`。
 
 执行步骤：
 

@@ -95,7 +95,7 @@ func init() {
 
 ## 3. 在插件中注册工具
 
-插件工具放在 `backend/plugin/<key>/internal/mcp/`，并由插件根目录 `register.go` blank import；`bootstrap/plugin_imports.go` 已烘焙插件包，无需改动宿主或 `gen_plugin_imports.sh`。完整示例见 `backend/plugin/madong_demo/internal/mcp/notes_count.go`：
+插件工具放在 `backend/plugin/<key>/internal/mcp/`，并由插件根目录 `register.go` blank import；`bootstrap/plugin_imports.go` 只烘焙纳入主仓库管理（未被 `.gitignore` 忽略）的插件包，新增内置插件后需重新运行 `gen_plugin_imports.sh`。完整示例见插件包 `backend/plugin/madong_demo/internal/mcp/notes_count.go`：
 
 ```go
 package mcp
@@ -128,7 +128,7 @@ func init() {
 
 - 所有写操作与敏感读操作必须设置 `mcp:*` 权限码，不得依赖默认匿名身份；`db_query` 仅允许单条 `SELECT`、拒绝 `;` 与写关键字、强制 `LIMIT <= 100`、表名前缀白名单（默认 `sys_`）。
 - `config_read` 对 `password` / `secret` / `token` / `private_key` / `app_key` 字段递归脱敏；`admin_account_query` 不返回手机号与密码字段。
-- 新增工具时在 `backend/tests/feature/mcp_test.go` 中补充匿名/越权/合法输入/非法输入四类断言，并运行 `bash scripts/check.sh`。
+- 新增工具时在本地 `backend/tests/feature/mcp_test.go`（不随主仓库提交）补充匿名/越权/合法输入/非法输入四类断言，并运行 `bash scripts/check.sh`。
 
 ## 5. 后续方向
 

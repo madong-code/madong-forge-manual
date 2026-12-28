@@ -47,7 +47,7 @@
 
 ## 测试约定
 
-- 测试放在 `backend/tests/feature/`（`package feature_test`），按资源组织文件，例如 `tests/feature/plugin_lifecycle_test.go`。
+- 本地回归测试放在 `backend/tests/feature/`（`package feature_test`），按资源组织文件，例如 `tests/feature/plugin_lifecycle_test.go`；该目录被 `.gitignore` 忽略，不随主仓库提交，框架基线仅保留 `tests/tests.go` 与 `tests/fixtures/`。
 - 使用真实测试数据库与框架 fakes，不 mock 查询构造器（见 `backend/.agents/skills/testing-laravel-go-apps/SKILL.md`）。
 - 需要时间推进/冻结时使用 `client.Travel`、`client.TravelTo`、`client.Freeze`、`client.FreezeSecond`，不使用 `time.Sleep`。
 - `backend/scripts/check.sh` 以 `GOWORK=off go test -count=1 ./...` 分别测试主模块与 `plugin` 子模块。

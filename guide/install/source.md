@@ -4,7 +4,20 @@
 
 ## 源码获取
 
-通过 `https://github.com/madong-code/madong-forge.git` 获取 `madong-forge` 源码。仓库中 `backend/` 是后端源码与运行目录，`template/*` 是共用契约前端（`template/admin`、`template/web`）。
+源码仓库地址：`https://github.com/madong-code/madong-forge.git`。获取 `madong-forge` 源码有两种方式，任选其一：
+
+**方式一：Git 克隆（推荐，便于后续更新）**
+
+```bash
+git clone https://github.com/madong-code/madong-forge.git
+cd madong-forge
+```
+
+**方式二：下载 ZIP 归档**
+
+在浏览器打开 `https://github.com/madong-code/madong-forge`，点击 **Code → Download ZIP**，解压后得到项目根目录（如 `madong-forge-main/`）。
+
+获取源码后，项目根目录下的 `backend/` 即本手册覆盖的 Go 后端；`template/*` 是共用契约前端（`template/admin`、`template/web`）。若仓库中不含 `template/*`，按下方「共用契约前端下载」补齐；**那个命令只下载共用契约前端，不下载后端源码**。
 
 ## 项目根目录结构
 
@@ -28,6 +41,8 @@
 > 注意：本手册只覆盖 `backend`；`template/*` 是共用契约前端（`template/admin`、`template/web`），仅说明与后端静态服务、配置路径的衔接。若只下载了 `madong-forge` 后端源码而没有 `template/*`，可用下面的 `madong-download:template` 命令一键补齐。
 
 ## 共用契约前端下载
+
+> 说明：本节的 `madong-download:template` 命令**不是获取 `madong-forge` 后端源码的方式**，仅用于补齐共用契约前端 `template/*`（及可选 `skills`）；执行前需先按上方步骤获取源码并进入 `backend/` 目录。
 
 Go 后端在 `backend/apps/commands/install/template_download.go` 实现 `madong-download:template` 命令，同时注册为 CLI 与 crontab 进程内白名单 target。默认在项目根目录（即 `backend/` 的上一级，可用 `MADONG_WORKSPACE_ROOT` 覆盖）落盘：
 

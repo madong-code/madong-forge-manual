@@ -6,7 +6,7 @@
 
 | 序号 | 条件 | 验证方式 |
 | --- | --- | --- |
-| 1 | 项目根目录包含 `backend/`、`template/admin/`、`template/web/`，且 `backend/go.work` 与 `backend/plugin/go.mod` 齐全 | 见 [3.2 源码获取与下载](./source.md) |
+| 1 | 项目根目录包含 `backend/`，并具备 `backend/go.work` 与 `backend/plugin/go.mod`；共用契约前端 `template/admin`、`template/web` 可按需补齐 | 见 [3.2 源码获取与下载](./source.md) |
 | 2 | Go `1.27` 工具链（已加入 `PATH`） | `go version`，见 [3.3 环境要求](./environment.md) |
 | 3 | MySQL 服务可连接，账号具备创建数据库与建表权限 | `DATABASE_URL` 指向的实例可用 |
 | 4 | Redis 可选（默认 `CACHE_STORE=database`、`QUEUE_CONNECTION=database`） | 安装探测失败不会阻断安装 |

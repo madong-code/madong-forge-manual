@@ -35,7 +35,7 @@
 
 | 分组 | 关键变量与当前值 | 说明 |
 | --- | --- | --- |
-| 应用 | `APP_NAME=MadongAdmin`、`APP_ENV=local`、`APP_DEBUG=true`、`APP_URL=http://127.0.0.1:8500` | HTTP 监听端口为 8500 |
+| 应用 | `APP_NAME=MadongAdmin`、`APP_ENV=local`、`APP_DEBUG=true`、`APP_URL=http://127.0.0.1:8500` | `APP_URL` 为约定访问地址；框架默认监听 `127.0.0.1:8000`，需 `SERVER_PORT=8500` 或 `--port 8500` |
 | 日志 | `LOG_CHANNEL=stderr`、`LOG_LEVEL=info` | 输出到标准错误 |
 | 数据库 | `DATABASE_URL=mysql://root:root@127.0.0.1:3306/madong_go`、`DB_READ_HOSTS=`、`DB_STICKY=false` | 另保留 `DB_HOST`/`DB_PORT`/`DB_DATABASE`/`DB_USERNAME`/`DB_PASSWORD`/`DB_PREFIX` |
 | JWT | `JWT_SECRET`、`JWT_ISSUER=webman`、`JWT_ACCESS_TTL=7200`、`JWT_REFRESH_TTL=604800`、`JWT_LOGIN_MODE=multi`、`JWT_REDIS_PREFIX=jwt:` | 安装向导阶段会替换为随机 64 位十六进制密钥 |

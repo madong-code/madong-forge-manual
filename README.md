@@ -45,3 +45,7 @@ python -m http.server 4000
 ```
 
 > Docsify 使用 hash 路由（`#/...`），直接打开 `file://` 可能因跨目录 fetch 受限，请使用本地静态服务预览。
+
+## 许可证
+
+本手册基于 [Apache License 2.0](LICENSE) 开源。

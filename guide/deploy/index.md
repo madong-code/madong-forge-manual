@@ -92,3 +92,4 @@
 - [10.4 Nginx 配置](nginx.md)
 - [10.5 进程守护与定时任务](supervisor.md)
 - [10.6 Docker 部署说明](docker.md)
+- [10.7 1Panel 部署教程](1panel.md)

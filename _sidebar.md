@@ -91,6 +91,7 @@
   - [10.4 Nginx 配置](guide/deploy/nginx.md)
   - [10.5 进程守护与定时任务](guide/deploy/supervisor.md)
   - [10.6 Docker 部署说明](guide/deploy/docker.md)
+  - [10.7 1Panel 部署教程](guide/deploy/1panel.md)
 
 - [11. 常见问题](guide/faq/index.md)
 

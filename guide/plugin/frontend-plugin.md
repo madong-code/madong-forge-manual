@@ -39,7 +39,7 @@
 }
 ```
 
-`template.<endpoint>` 为相对项目根目录的基准目录，落盘时追加 `{key}`；`resource.template` 覆盖插件内前端资源根目录（默认 `resource/template`）。优先级为：`backend/config.local.json` 或 `MADONG_PLUGIN_ADMIN_TEMPLATE` / `MADONG_PLUGIN_WEB_TEMPLATE` 显式部署覆盖 > 插件清单 `template` > `config/app.json` 默认；示例配置见插件包 `backend/plugin/madong_demo/config/info.json`。
+`template.<endpoint>` 为相对项目根目录的基准目录，落盘时追加 `{key}`；`resource.template` 覆盖插件内前端资源根目录（默认 `resource/template`）。优先级为：`backend/config.local.json` 或 `MADONG_PLUGIN_ADMIN_TEMPLATE` / `MADONG_PLUGIN_WEB_TEMPLATE` 显式部署覆盖 > 插件清单 `template` > `config/app.json` 默认；示例配置见插件包 `backend/plugin/demo/config/info.json`。
 
 执行步骤：
 
@@ -105,16 +105,17 @@
 
 `template/admin`、`template/web` 是与 `backend/` 同级的共用契约前端（不在本手册范围内），插件前端资源落盘就是把包内文件复制到这些工程的插件目录。`backend/scripts/build-binary.sh` 在构建自包含发布二进制时，会读取 `bootstrap/plugin_imports.go` 中 `MarkBaked` 的插件 key，把 `backend/plugin/{key}/resource/template/admin` 复制到 `template/admin/src/plugin/{key}`，再执行 `pnpm --dir template/admin build`，产出 `backend/public/admin`。
 
-示例插件 `backend/plugin/madong_demo/` 的实际资源：
+示例插件 `backend/plugin/demo/` 的实际资源：`resource/template/admin/` 已从 PHP demo 插件复制 153 个前端模板资源，并保留 Go 专属文件：
 
 ```text
 public/icon.png
 public/cover.png
-resource/template/admin/api/madong_demo.ts
-resource/template/admin/views/madong_demo/index.vue
+resource/template/admin/...                    # PHP demo 前端模板资源（153 个文件）
+resource/template/admin/api/demo.ts            # Go 专属 API 封装
+resource/template/admin/views/demo/index.vue   # Go 专属示例便签视图
 ```
 
-菜单 `backend/plugin/madong_demo/resource/data/menu/admin.json` 中 `component` 为 `/madong_demo/views/madong_demo/index`，与落盘后的视图路径对应。
+菜单 `backend/plugin/demo/resource/data/menu/admin.json` 中 `component` 为 `/demo/views/demo/index`，权限码为 `plugin:demo:*`，与落盘后的视图路径对应。
 
 ## 与安装流程的衔接
 

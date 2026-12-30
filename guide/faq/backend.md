@@ -1,6 +1,6 @@
 # 11.2 后端问题
 
-本节列出 `madong-forge` 后端开发与运行中常见的真实问题，逐项给出源码依据、现象原因与处理方式。部署与运维相关问题见 [11.3 部署问题](deploy.md)。
+本节列出 `madong-admin-go` 后端开发与运行中常见的真实问题，逐项给出源码依据、现象原因与处理方式。部署与运维相关问题见 [11.3 部署问题](deploy.md)。
 
 ## JWT_SECRET 未配置导致启动 panic
 
@@ -125,7 +125,7 @@ bash scripts/build-binary.sh
 
 **补充排查**：
 - 客户端显示已连接但 `fetched 0 tools`（如报 `outputSchema.properties.value: Invalid input`）：通常是运行中的 `madong.exe` 早于 `core/mcp` 构建，或工具输出包含未显式声明的 `any` 字段。重新执行 `GOWORK=off go build -o madong.exe .` 并重启服务；自定义工具含 `any` 返回值时按 [6.3 接入与扩展指南](../backend/mcp/roadmap.md) 设置 `ToolSpec.OutputSchema`。
-- 调用 `demo_notes_count` 报 `Table '...demo_notes' doesn't exist`：说明工具注册正常但示例插件未安装到当前数据库，安装 `madong_demo` 后即可返回计数。
+- 调用 `demo_notes_count` 报 `Table '...demo_notes' doesn't exist`：说明工具注册正常但示例插件未安装到当前数据库，安装 `demo` 后即可返回计数。
 
 ## 队列/事件仅预留
 

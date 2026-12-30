@@ -75,7 +75,7 @@ backend/.agents/skills/
 ### inertia-frontend
 
 - 描述 Inertia v3 + React + TypeScript + Tailwind v4 的页面、表单、`<Link>`、`<Form>`、共享 props 与 `npm run types:check` / `npm run check` / `npm run build` 验证命令。
-- `backend/AGENTS.md` 也收录了前端检查命令，但 `madong-forge` 的前端源码在共用契约前端 `template/admin`，生产静态包位于 `backend/public/admin`，详见 [10.3 前端静态资源](../deploy/frontend.md)。
+- `backend/AGENTS.md` 也收录了前端检查命令，但 `madong-admin-go` 的前端源码在共用契约前端 `template/admin`，生产静态包位于 `backend/public/admin`，详见 [10.3 前端静态资源](../deploy/frontend.md)。
 
 ### upgrading-laravel-go
 

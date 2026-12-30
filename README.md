@@ -1,6 +1,6 @@
-# madong-forge 开发手册
+# madong-admin-go 开发手册
 
-`madong-forge` 开发手册（单册独立 Docsify 文档站），基于 `backend/` 真实源码编写；`template/*` 为共用契约前端，不纳入本手册。源码获取：`https://github.com/madong-code/madong-forge.git`。
+`madong-admin-go` 开发手册（单册独立 Docsify 文档站），基于 `backend/` 真实源码编写；`template/*` 为共用契约前端，不纳入本手册。源码获取：`https://github.com/madong-code/madong-admin-go.git`。
 
 ## 章节结构
 

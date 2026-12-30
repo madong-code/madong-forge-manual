@@ -1,6 +1,6 @@
 # 6.1 MCP 工具现状
 
-本节说明 madong-forge Go 后端当前 MCP（Model Context Protocol）能力的真实实现：基于官方 `github.com/modelcontextprotocol/go-sdk/mcp`，协议内核位于 `backend/core/mcp/`，业务工具在应用与插件中各自注册。
+本节说明 madong-admin-go Go 后端当前 MCP（Model Context Protocol）能力的真实实现：基于官方 `github.com/modelcontextprotocol/go-sdk/mcp`，协议内核位于 `backend/core/mcp/`，业务工具在应用与插件中各自注册。
 
 ## 结论一览
 
@@ -10,7 +10,7 @@
 | Streamable HTTP 端点 | `/mcp`（支持 POST JSON-RPC、GET SSE、DELETE 终止会话） | `backend/apps/admin/web.go`、`backend/apps/admin/mcp/http.go` |
 | STDIO 传输 | `madong-mcp:serve`，另提供 `madong-mcp:list` / `madong-mcp:call` | `backend/apps/admin/mcp/stdio.go` |
 | 内置工具 | 6 个，对齐 5 个 `mcp:*` 菜单权限码 + `tool_catalog` | `backend/apps/admin/mcp/tools.go` |
-| 插件工具注册 | 支持；`madong_demo` 注册 `demo_notes_count` | `backend/plugin/madong_demo/internal/mcp/notes_count.go`、`register.go` |
+| 插件工具注册 | 支持；`demo` 注册 `demo_notes_count` | `backend/plugin/demo/internal/mcp/notes_count.go`、`register.go` |
 | 配置文件 | `backend/config/mcp.json`（内嵌默认 + `config.local.json` + `MADONG_MCP_*`） | `backend/config/config.go` |
 | 隐藏菜单与权限码 | `mcp` 目录 + 5 个 `mcp:*` 子菜单 code | `backend/database/seeders/data/menu/admin.json` |
 

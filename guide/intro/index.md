@@ -1,10 +1,10 @@
 # 1.1 项目概述
 
-本节介绍 `madong-forge` 极速开发框架后端的定位、单租户边界、与共用契约前端的关系，以及核心设计边界；阅读后续章节前建议先了解这些前提。
+本节介绍 `madong-admin-go` 极速开发框架后端的定位、单租户边界、与共用契约前端的关系，以及核心设计边界；阅读后续章节前建议先了解这些前提。
 
 ## 项目定位
 
-`backend` 是 `madong-forge` 极速开发框架后端实现，Go module 名为 `madong`，与共用契约前端 `template/admin`、`template/web` 协作，提供约 315 个 `/adminapi/*` 接口契约。程序入口为 `backend/main.go`：
+`backend` 是 `madong-admin-go` 极速开发框架后端实现，Go module 名为 `madong`，与共用契约前端 `template/admin`、`template/web` 协作，提供约 315 个 `/adminapi/*` 接口契约。程序入口为 `backend/main.go`：
 
 ```go
 package main
@@ -24,7 +24,7 @@ func main() {
 | 能力 | 路径 / 入口 | 说明 |
 | --- | --- | --- |
 | 管理端 JSON API | `/adminapi/*` | `apps/admin` 提供鉴权、系统管理、内容、会员、运维、开发等接口 |
-| 前台站点 API | `/adminapi/web/*` | `apps/api` 提供站点配置、站点菜单、友情链接等接口 |
+| 前台站点 API | `/api/*` | `apps/api` 提供 PHP 前台 81 条接口（认证、会员、站点、系统、上传），含 8 条会员 JWT |
 | 安装向导接口 | `/adminapi/install/*` | `apps/install` 提供匿名探针、校验与 SSE 安装流 |
 | 安装向导页面 | `/install`、`/install/*` | 静态 SPA，资源位于 `backend/public/install` |
 | 管理端静态页面 | `/admin`、`/admin/*` | 静态 SPA，资源位于 `backend/public/admin` |

@@ -1,10 +1,10 @@
 # 7.4 后端扩展注册
 
-Go 插件的后端扩展采用**编译期烘焙（baked）**模式：`backend/plugin/{key}/register.go` 在 `init()` 中向 `core/plugin` 注册路由、命令、枚举、翻译与事件；`scripts/gen_plugin_imports.sh` 扫描插件包并生成 `bootstrap/plugin_imports.go` 的静态空白导入；`bootstrap/plugin.go` 的 `ApplyPluginExtensions` 在应用装配阶段把注册内容挂载到宿主。
+Go 插件的后端扩展采用**编译期烘焙（baked）**模式：`backend/plugin/{key}/register.go` 在 `init()` 中向 `core/plugin` 注册路由、命令、枚举、翻译、事件与审核多态关联；`scripts/gen_plugin_imports.sh` 扫描插件包并生成 `bootstrap/plugin_imports.go` 的静态空白导入；`bootstrap/plugin.go` 的 `ApplyPluginExtensions` 在应用装配阶段把注册内容挂载到宿主。
 
 > 注意：Windows 无法 `dlopen` Go 插件，因此不存在运行时动态加载 `.so` / `.dll` 插件的机制。新增或移除插件 Go 代码后必须重新生成导入并重新构建二进制。
 
-## 注册入口：plugin/madong_demo/register.go
+## 注册入口：plugin/demo/register.go
 
 ```go
 func init() {
@@ -12,15 +12,29 @@ func init() {
 	coreplugin.RegisterAPIRoutes(routes.API()...)
 
 	coreplugin.RegisterEnums(coreplugin.EnumRegistration{
-		Code:    "plugin.madong_demo.NoteStatus",
+		Code:    "plugin.demo.NoteStatus",
 		Options: enum.NoteStatusOptions(),
 		Aliases: []string{"sys_demo_note_status"},
 	})
 
 	coreplugin.RegisterTranslations(
-		translation("madong_demo", "zh_CN", "common", zhCN),
-		translation("madong_demo", "en", "common", en),
+		translation("demo", "zh_CN", "common", zhCN),
+		translation("demo", "en", "common", en),
 	)
+
+	// 声明插件审核多态关联（对应 PHP config/morph_map.php + config/review.php）
+	coreplugin.RegisterMorphMaps(coreplugin.MorphRegistration{
+		PluginKey:  "demo",
+		Alias:      "demo_note",
+		Table:      "demo_notes",
+		Label:      "便签审核",
+		AutoSubmit: true,
+		FieldMappings: map[string]coreplugin.MorphFieldMapping{
+			"title":     {Type: "attribute", Source: "title", Fallback: "无标题便签"},
+			"content":   {Type: "attribute", Source: "content", Fallback: "无内容"},
+			"applicant": {Type: "attribute", Fallback: "匿名便签用户"},
+		},
+	})
 
 	coreplugin.RegisterCommands(coreplugin.CommandRegistration{
 		Name:        "demo:notes-count",
@@ -50,17 +64,18 @@ func init() {
 | `RegisterEvents` | `EventRegistration` | 编译期事件处理器 |
 | `RegisterEnums` | `EnumRegistration` | 枚举选项与别名 |
 | `RegisterTranslations` | `TranslationRegistration` | 命名空间 `plugin.<key>.*` 下的翻译包 |
+| `RegisterMorphMaps` | `MorphRegistration` | 声明审核多态别名/目标表/字段映射，扩展 `apps/shared/morph` 注册表 |
 | `MarkBaked` / `IsBaked` / `BakedKeys` | `map[string]bool` | 记录已编译进二进制的插件 key；与 `ResetExtensions`（测试用）分离 |
 
-`RouteRegistration` 字段：`Method`、`Path`、`Handler`（`web.Handler`）、`Permission`、`Group`（`GroupAdmin = "admin"` / `GroupAPI = "api"`）。`RoutesFor(group)` 返回指定宿主组的路由快照。
+`RouteRegistration` 字段：`Method`、`Path`、`Handler`（`web.Handler`）、`Permission`、`Group`（`GroupAdmin = "admin"` / `GroupAPI = "api"` / `GroupPublicAPI = "public_api"`）。`RoutesFor(group)` 返回指定宿主组的路由快照。
 
-`backend/plugin/madong_demo/internal/routes/routes.go` 示例：
+`backend/plugin/demo/internal/routes/admin.go` 与 `api.go` 示例：
 
 ```go
 func Admin() []coreplugin.RouteRegistration {
 	return []coreplugin.RouteRegistration{
-		{Group: coreplugin.GroupAdmin, Method: "GET", Path: "/demo/notes", Permission: "plugin:madong_demo:list", Handler: adminnote.Index},
-		{Group: coreplugin.GroupAdmin, Method: "POST", Path: "/demo/notes", Permission: "plugin:madong_demo:create", Handler: adminnote.Store},
+		{Group: coreplugin.GroupAdmin, Method: "GET", Path: "/demo/notes", Permission: "plugin:demo:list", Handler: adminnote.Index},
+		{Group: coreplugin.GroupAdmin, Method: "POST", Path: "/demo/notes", Permission: "plugin:demo:create", Handler: adminnote.Store},
 	}
 }
 
@@ -82,11 +97,11 @@ package bootstrap
 import (
 	coreplugin "madong/core/plugin"
 
-	_ "madong/plugin/madong_demo"
+	_ "madong/plugin/demo"
 )
 
 func init() {
-	coreplugin.MarkBaked("madong_demo")
+	coreplugin.MarkBaked("demo")
 }
 ```
 
@@ -103,6 +118,9 @@ func init() {
 ```go
 func ApplyPluginExtensions() {
 	ext := plugin.Collected()
+
+	morph.Configure(config.Get().Review)
+	morph.Register(ext.Morphs...)
 
 	for _, e := range ext.Enums {
 		enum.Register(e.Code, e.Options)
@@ -121,28 +139,38 @@ func ApplyPluginExtensions() {
 
 命令通过 `commands.RegisterPlugin` 同时进入 CLI 命令表与进程内白名单目标（`backend/apps/commands/registry/registry.go`），不暴露 shell 执行。
 
+## 审核多态关联配置与插件对接
+
+内置配置位于 `backend/config/review.json`（对应 PHP `config/morph_map.php` + `config/review.php`），由 `config.ReviewConfig` 承载：`morph_map` 声明别名到目标表，`types` 声明审核类型名称、是否自动提交与字段映射，`default_field_mappings` 为全局兜底，`scan_plugins` / `ignored_plugins` 控制插件扫描。
+
+`backend/apps/shared/morph/morph.go` 维护运行期注册表，提供 `Configure`、`Register`、`All`、`ByAlias`、`TableOf`、`AliasOfTable`、`LabelOf`、`DefaultFieldMapping`、`FieldMapping`、`ResolveField`、`Value`。插件通过 `RegisterMorphMaps` 追加别名、显示名与字段映射（`MorphFieldMapping` 支持 `attribute` / `relation` / Go `Resolve` 回调与 `Fallback`），在 `ApplyPluginExtensions` 中调用 `morph.Configure` 与 `morph.Register` 生效。
+
+审核服务侧 `backend/apps/admin/services/content/review/submit.go` 的 `SubmitReview(ctx, alias, targetID, createdBy, extra)` 校验别名已注册、防重复提交、读取目标表固化 `extra_data` 快照，并在同一事务写入 `sys_review` 与 `sys_review_archive`；`ReviewTypes` 合并 `morph.All()` 与数据库 distinct 类型（因此 `/adminapi/content/review/manage/types` 能直接列出插件审核类型），`MapReviewRow` 在 `extra_data` 缺字段时通过 `morph.TableOf` + `content.LoadMorphTarget` 补齐标题、正文与申请人。
+
+> 注意：审核通过/拒绝/取消目前只更新 `sys_review`、`sys_review_log`、`sys_review_archive`，**不会自动回写插件业务表状态**；若插件需要「审核通过后发布/上架」，需自行订阅审核状态变更或扩展审核回调钩子。
+
 ## 路由挂载顺序
 
-### admin 应用（backend/apps/admin/routes.go）
+### admin 应用（backend/apps/admin/routes/mount.go）
 
 1. `/version`、`/echo`、匿名 `/auth/*`、`/system/auth/refresh-token`；
 2. `JWTAuth` + `OperateLog` 分组下的个人中心与 `/system/*` 管理端点；
 3. `/plugin/{rest...}`（`.Timeout(0)`）与 `/terminal/{rest...}`（`.Timeout(0)`）；
-4. `registerPluginRoutes(route)`：在兜底路由之前挂载 `GroupAdmin` 插件路由；
-5. `Match(..., "/{rest...}", Dispatch).Timeout(0)`：业务域兜底分发。
+4. `registerPluginMount(route)`：在兜底路由之前挂载 `GroupAdmin` 插件路由；
+5. `/web/{rest...}` → `WebDispatch`（由 `apps/api` 迁出的站点配置端点）与 `Match(..., "/{rest...}", Dispatch).Timeout(0)` 业务域兜底分发。
 
-`backend/apps/admin/plugin_routes.go` 为每条插件路由包上统一守卫链：`JWTAuth` →（若 `Permission != ""`）`Permission{Codes: []string{perm}}` → `OperateLog`，再按 `Method` 调用 `route.Get/Post/Put/Delete/Patch`。
+`backend/apps/admin/routes/plugin_mount.go` 为每条插件路由包上统一守卫链：`JWTAuth` →（若 `Permission != ""`）`Permission{Codes: []string{perm}}` → `OperateLog`，再按 `Method` 调用 `route.Get/Post/Put/Delete/Patch`。
 
-### api 应用（backend/apps/api/routes.go）
+### api 应用（backend/apps/api/routes/dispatch.go）
 
 ```go
-func API(route *routing.Router, _ *config.Config) {
-	registerPluginRoutes(route)
-	route.Middleware(middleware.JWTAuth{}, middleware.OperateLog{}).
-		Match([]string{"GET", "POST", "PUT", "DELETE"}, "/web/{rest...}", Dispatch).Timeout(0)
+func Mount(route *routing.Router) {
+	registerPublicPluginRoutes(route)
+	route.Middleware(middleware.OperateLog{}).
+		Match([]string{"GET", "POST", "PUT", "DELETE", "PATCH"}, "/api/{rest...}", Dispatch).Timeout(0)
 }
 ```
 
-`backend/apps/api/plugin_routes.go` 挂载 `GroupAPI` 插件路由，守卫链与 admin 一致，且位于 `/web/{rest...}` 兜底之前。
+`registerPublicPluginRoutes` 挂载 `GroupPublicAPI` 插件路由（如 `/api/ai/*`，鉴权由插件 handler 自行处理）；`GroupAPI` 仍由 `apps/admin` 的 `/adminapi/web/*` 承载，守卫链与 admin 一致。
 
 > 注意：ServeMux 的精确路由优先于通配符；插件路由必须在 `/{rest...}` 兜底之前注册，否则会被兜底分发吞掉。插件代码同样受 `backend/scripts/check.sh` 的四层边界约束：`internal/handlers/` 不得导入 `go.laravel.com/db`，`internal/services/` 不得导入 `go.laravel.com/web`。详见 [8.4 编码规范与架构边界](../dev-guide/code-style.md)。

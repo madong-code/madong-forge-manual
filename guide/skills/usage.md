@@ -61,7 +61,7 @@ bash .agents/skills/writing-laravel-go-apps/scripts/docs-path.sh
 
 ## 后端实践以本仓库源码为准
 
-技能包描述的是 Laravel for Go 通用骨架的约定，而 `madong-forge` 已有明确架构约束，技能包中的通用示例不可直接照搬。两者的关键差异如下：
+技能包描述的是 Laravel for Go 通用骨架的约定，而 `madong-admin-go` 已有明确架构约束，技能包中的通用示例不可直接照搬。两者的关键差异如下：
 
 | 关注点 | 技能包通用示例 | 本仓库真实实现 |
 | --- | --- | --- |

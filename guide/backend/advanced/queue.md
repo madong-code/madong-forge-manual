@@ -37,7 +37,7 @@ BROADCAST_CONNECTION=log
 ```text
 系统 crontab (* * * * * schedule:run)
   -> backend/apps/commands/schedule.go 加载 sys_crontab (enabled=1)
-  -> fiveFieldCron 6 段转 5 段 + WithoutOverlapping (singleton=1)
+  -> StartCrontabScheduler MatchesSixFieldCron 每秒匹配 + singleton 防重入
   -> commands.ExecuteTarget(ctx, target) 白名单进程内 handler
   -> 写 sys_crontab_log (return_code, running_time, stdout/stderr)
 ```

@@ -70,7 +70,7 @@ go run . serve --port 8500
 | --- | --- |
 | `go run . list` | 查看全部命令（含框架、madong、madong-plugin、demo 分组） |
 | `go run . route:list` | 查看已注册路由 |
-| `go run . migrate` | 执行待迁移的 8 个基线迁移 |
+| `go run . migrate` | 执行待迁移的 9 个基线迁移 |
 | `go run . migrate:status` | 查看迁移状态 |
 | `go run . migrate:fresh` | 删除所有表并重新执行全部迁移 |
 | `go run . db:seed` | 按 `admin`、`configs`、`dicts`、`admin_menus`、`web_menus`、`member_levels` 顺序填充 |

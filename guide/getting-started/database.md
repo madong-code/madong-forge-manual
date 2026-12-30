@@ -1,6 +1,6 @@
 # 2.5 数据库操作
 
-本节说明 `backend` 中数据库查询所在分层、迁移/种子/Schema dump/工厂的文件位置、`DATABASE_URL` 配置，以及基线表数量与常用命令。
+本节说明 `backend` 中数据库查询所在分层、迁移/种子/Schema dump/工厂的文件位置、`DATABASE_URL` 配置、MySQL/PostgreSQL/SQLite 多引擎兼容，以及基线表数量与常用命令。
 
 ## 查询 belongs to services 层
 
@@ -18,12 +18,19 @@ admin, err := db.Table("sys_admin").WhereEq("user_name", username).First[models.
 
 > 注意：项目不存在 `dao/` 或应用级 `schema/` 目录；`database/schema/` 仅存放 `schema:dump` 产物，不承担查询职责。
 
-## 数据库连接
+## 数据库连接与多数据库兼容
 
-`backend/.env` 中框架驱动由 `bootstrap.Options()` 的 `Drivers: []db.Driver{mysql.Driver}` 固定为 MySQL：
+`backend/bootstrap/app.go` 的 `Options()` 注册三个框架驱动：`Drivers: []db.Driver{mysql.Driver, postgres.Driver, sqlite.Driver}`，由 `DATABASE_URL` 的 scheme 选择实际引擎。默认仍为 MySQL，保持原有部署兼容。
+
+| 引擎 | `DATABASE_URL` 示例 | `DB_CONNECTION` | 默认端口 | 说明 |
+| --- | --- | --- | --- | --- |
+| MySQL / MariaDB | `mysql://root:root@127.0.0.1:3306/madong_go` 或 `mariadb://...` | `mysql` | `3306` | 默认引擎；`mariadb://` 映射到 `mysql.Driver` |
+| PostgreSQL | `postgres://postgres:postgres@127.0.0.1:5432/madong_go` | `postgres` | `5432` | 使用 `pgx/v5`；裸 SQL 占位符 `$1` |
+| SQLite | `sqlite:storage/madong.db` 或 `sqlite:/abs/path/madong.db` | `sqlite` | - | 使用 `modernc.org/sqlite`，无需独立服务；父目录自动创建 |
 
 ```dotenv
 DATABASE_URL=mysql://root:root@127.0.0.1:3306/madong_go
+DB_CONNECTION=mysql
 DB_HOST=127.0.0.1
 DB_PORT=3306
 DB_DATABASE=madong_go
@@ -34,18 +41,20 @@ DB_READ_HOSTS=
 DB_STICKY=false
 ```
 
-安装向导会基于提交的数据库参数重新生成 `DATABASE_URL`（格式 `mysql://user:pass@host:port/database`），并通过 `db.Open(db.Config{URL, BasePath}, mysql.Driver)` 在目标库上下文中执行迁移与种子，避免依赖进程启动时的连接。
+安装器由 `backend/apps/install/services/install/driver.go` 统一分派：从表单 `driver` / `db_driver`、`DB_CONNECTION` 或 `DATABASE_URL` scheme 解析引擎，按引擎选择 `db.Driver`、校验参数（SQLite 只要求 `database` 文件路径）、生成 `DATABASE_URL` 并执行建库（`mysql://` 用 `CREATE DATABASE IF NOT EXISTS ... CHARACTER SET utf8mb4`，PostgreSQL 从维护库 `postgres` 建库，SQLite 打开文件时自动创建）。`installDatabaseTables` 与 `OpenTarget` 都使用解析出的驱动，不依赖进程启动时的 MySQL 连接。
+
+多引擎下的裸 SQL 应通过 `db.From(ctx).Dialect()` 取方言后使用 `Quote(...)` 与 `$1` / `?` 占位符，例如 `backend/apps/admin/services/content/review.go` 的 `LoadMorphTarget`。SQLite 索引名为库级唯一，迁移中不得在不同表复用同一索引名（`0000_01_01_000003_create_system_tables.go` 已消除重复名）。
 
 ## 迁移、种子、Schema 与工厂
 
 | 目录 | 注册表 / 关键文件 | 说明 |
 | --- | --- | --- |
-| `backend/database/migrations/` | `migrations.go` 的 `All` | 8 个基线迁移，键名 `0000_01_01_000000_*` 至 `0000_01_01_000007_*`，由 `go.laravel.com/schema` 的 `schema.Create` 建表；`0000` 年份确保未来 `YYYY_MM_DD_*` 迁移排在其后 |
+| `backend/database/migrations/` | `migrations.go` 的 `All` | 9 个基线迁移，键名 `0000_01_01_000000_*` 至 `0000_01_01_000008_*`，由 `go.laravel.com/schema` 的 `schema.Create` 建表；`0000` 年份确保未来 `YYYY_MM_DD_*` 迁移排在其后 |
 | `backend/database/seeders/` | `seeders.go` 的 `All` | 顺序 `admin`、`configs`、`dicts`、`admin_menus`、`web_menus`、`member_levels`；`data/` 存放种子 JSON 与 `data.go` |
 | `backend/database/schema/` | `schema.go` | `//go:embed *` 嵌入 `schema:dump` 写入的 SQL dump，供二进制部署从 dump 建库 |
 | `backend/database/factories/` | 测试工厂 | 为特性测试提供行数据构造 |
 
-### 8 个基线迁移
+### 9 个基线迁移
 
 | 迁移文件 | 表数量 | 内容 |
 | --- | --- | --- |
@@ -57,8 +66,9 @@ DB_STICKY=false
 | `0000_01_01_000005_create_generate_tables.go` | 2 | `generate_table`、`generate_column` |
 | `0000_01_01_000006_create_web_tables.go` | 3 | `web_adv`、`web_link`、`web_menu` |
 | `0000_01_01_000007_create_review_tables.go` | 3 | `sys_review`、`sys_review_archive`、`sys_review_log` |
+| `0000_01_01_000008_create_frontend_member_tables.go` | 1 + Alter | 新增 `member_address`，并为 `member_sign` 增加 `is_resign`（补签标记），对应 PHP `/api/*` 前台移植 |
 
-`000003`–`000007` 合计 **57 张业务基线表**，加上 `000000`–`000002` 的框架表构成完整初始化结构。表统一为 `utf8mb4` 字符集，主键多为雪花 bigint，时间字段为 bigint Unix 秒。内置插件自己的迁移与数据库保存在 `plugin/<key>/` 内，不放根目录 `database/`。
+`000003`–`000008` 合计 **58 张业务基线表**，加上 `000000`–`000002` 的框架表构成完整初始化结构。表统一为 `utf8mb4` 字符集，主键多为雪花 bigint，时间字段为 bigint Unix 秒。内置插件自己的迁移与数据库保存在 `plugin/<key>/` 内，不放根目录 `database/`。
 
 ### 6 个种子顺序
 

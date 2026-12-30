@@ -2,14 +2,34 @@
 
 `backend/apps/shared/models/` 提供跨应用共享的数据库行结构体与时间戳序列化，枚举能力由 `backend/apps/shared/enum/` 的注册表与 `backend/core/foundation/enums/catalog.go` 的生成式目录共同承担。
 
-## 模型文件清单
+## 模型文件清单：单表对应一个模型文件
+
+`backend/apps/shared/models/` 与插件 `internal/models/` 均采用「单表对应一个模型文件」约定，文件名按 `TableName()` 返回值命名（`sys_*.go`、`ai_*.go`），便于按表定位与维护。
 
 | 文件 | 主要类型 | 对应表 / 用途 |
 | --- | --- | --- |
-| `backend/apps/shared/models/system.go` | `Admin`、`AdminMain`、`Menu`、`Role`、`RoleMenu`、`RoleScopeDept`、`AdminRole`、`AdminPost`、`Dept`、`Post`、`Config`、`Dict`、`DictItem`、`Upload`、`LoginLog` | `sys_*` 系统表行结构体，使用 `db:"..."` 标签映射列 |
+| `backend/apps/shared/models/sys_admin.go` | `Admin` | `sys_admin` |
+| `backend/apps/shared/models/sys_admin_main.go` | `AdminMain` | `sys_admin_main` |
+| `backend/apps/shared/models/sys_admin_post.go` | `AdminPost` | `sys_admin_post` |
+| `backend/apps/shared/models/sys_admin_role.go` | `AdminRole` | `sys_admin_role` |
+| `backend/apps/shared/models/sys_config.go` | `Config` | `sys_config` |
+| `backend/apps/shared/models/sys_dept.go` | `Dept` | `sys_dept` |
+| `backend/apps/shared/models/sys_dict.go` | `Dict` | `sys_dict` |
+| `backend/apps/shared/models/sys_dict_item.go` | `DictItem` | `sys_dict_item` |
+| `backend/apps/shared/models/sys_login_log.go` | `LoginLog` | `sys_login_log` |
+| `backend/apps/shared/models/sys_menu.go` | `Menu` | `sys_menu` |
+| `backend/apps/shared/models/sys_plugin.go` | `Plugin` | `sys_plugin` |
+| `backend/apps/shared/models/sys_plugin_log.go` | `PluginLog` | `sys_plugin_log` |
+| `backend/apps/shared/models/sys_post.go` | `Post` | `sys_post` |
+| `backend/apps/shared/models/sys_role.go` | `Role` | `sys_role` |
+| `backend/apps/shared/models/sys_role_menu.go` | `RoleMenu` | `sys_role_menu` |
+| `backend/apps/shared/models/sys_role_scope_dept.go` | `RoleScopeDept` | `sys_role_scope_dept` |
+| `backend/apps/shared/models/sys_upload.go` | `Upload` | `sys_upload` |
 | `backend/apps/shared/models/user.go` | `User`、`CurrentUser(ctx)` | 框架 `users` 表与 `go.laravel.com/auth` 身份接口 |
-| `backend/apps/shared/models/plugin.go` | `Plugin`、`PluginLog` | `sys_plugin`、`sys_plugin_log` |
 | `backend/apps/shared/models/timestamp.go` | `Timestamp` | Unix 秒 `bigint` 列，JSON 序列化为 ISO-8601 字符串 |
+| `backend/apps/shared/models/doc.go` | 包说明 | 约定与索引 |
+
+插件模型同样按表拆分，例如 `backend/plugin/ai/internal/models/` 下 31 个 `ai_*.go` 文件与 `doc.go`。
 
 ```go
 // backend/apps/shared/models/timestamp.go
@@ -31,7 +51,7 @@ func (t Timestamp) MarshalJSON() ([]byte, error) {
 结构体字段用 `db` 标签声明列名，可空列使用指针类型，供 `db.Table(...).Get[T](ctx)`、`First[T](ctx)`、`Value[T](ctx, col)` 直接扫描：
 
 ```go
-// backend/apps/shared/models/system.go
+// backend/apps/shared/models/sys_admin.go
 type Admin struct {
 	ID       int64      `db:"id" json:"id"`
 	UserName string     `db:"user_name" json:"user_name"`
@@ -44,6 +64,8 @@ func (a *Admin) IsSuperAdmin() bool { return a.IsSuper == 1 }
 ```
 
 `backend/apps/shared/models/user.go` 的 `User` 实现 `AuthIdentifier()`、`AuthPassword()`、`AuthRememberToken()`，并通过 `CurrentUser(ctx)` 封装 `auth.User[User](ctx)`。
+
+> 注意：`go.laravel.com/db` 对 `Get[map[string]any]` / `First[map[string]any]` 扫描完整表行不可靠（会触发 `sql: expected N destination arguments in Scan, not 1`）。整行查询必须定义与真实表列严格一致的强类型 row struct（字段带 `db` 标签，不能有表中不存在的字段，例如 `sys_config` 无 `type` 列），需要 map 时再由 struct 转换。
 
 ## 枚举注册表
 

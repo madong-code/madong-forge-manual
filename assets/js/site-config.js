@@ -8,8 +8,8 @@
  * 修改后硬刷新（Ctrl/Cmd+Shift+R）即可生效。
  */
 window.SITE_CONFIG = {
-  title: 'madong-forge 开发手册',
-  copyright: '© 2026 madong-forge 极速开发框架 · 文档由 Docsify 驱动',
+  title: 'madong-admin-go 开发手册',
+  copyright: '© 2026 madong-admin-go 极速开发框架 · 文档由 Docsify 驱动',
   logo: '/assets/img/logo.png', // 留空则使用文字 Logo "M"
   footerLinks: [],
 

@@ -4,7 +4,7 @@
 
 ## Install 流程与 SSE 进度
 
-`Install(ctx, p, key, mode, send)` 的 `mode` 为 `"local"` 或 `"remote"`。进度序列如下：
+`Install(ctx, p, key, mode, send)` 的 `mode` 为 `"local"` 或 `"remote"`。入口先执行 `ensureOperationAllowed("插件安装")`：当 `install.env.allow_in_production=false` 且当前判定为生产环境时直接拒绝；`Uninstall` 同样受该守卫约束（配置见 [3.5 安装向导](../install/wizard.md)）。进度序列如下：
 
 | 进度 | 消息 | 动作 |
 | --- | --- | --- |
@@ -51,7 +51,7 @@
 | `UninstallMenus` / `UninstallTemplates` | 替换菜单/模板清理步骤，可调用 `DefaultUninstallMenus` / `DefaultUninstallTemplates` |
 | `AfterUninstall` | 安装标记删除之后、completed 之前 |
 
-钩子签名为 `func(ctx context.Context, p Paths, key, version string, send Sender) error`（步骤钩子省略 `version`），`send` 可直接推送 `sse.Progress` 事件。示例见 `backend/plugin/madong_demo/install.go`；未注册的钩子全部回退到引擎默认实现。`core/plugin.ResetInstallHooks` 仅供测试使用，不影响 `ResetExtensions`。
+钩子签名为 `func(ctx context.Context, p Paths, key, version string, send Sender) error`（步骤钩子省略 `version`），`send` 可直接推送 `sse.Progress` 事件。示例见 `backend/plugin/demo/install.go`；未注册的钩子全部回退到引擎默认实现。`core/plugin.ResetInstallHooks` 仅供测试使用，不影响 `ResetExtensions`。
 
 ## Delete 流程
 

@@ -1,6 +1,6 @@
 # 1.2 技术栈
 
-本节汇总 `madong-forge` 后端 `backend/go.mod`、`backend/go.work`、`backend/.env` 中实际采用的 Go 依赖、数据库与缓存组件、共用契约前端体系及手册渲染方案，作为环境准备与依赖排查的依据。
+本节汇总 `madong-admin-go` 后端 `backend/go.mod`、`backend/go.work`、`backend/.env` 中实际采用的 Go 依赖、数据库与缓存组件、共用契约前端体系及手册渲染方案，作为环境准备与依赖排查的依据。
 
 ## 语言与核心框架
 

@@ -72,7 +72,7 @@
 
 `backend/apps/commands/` 是纯命令中心，`config/`、`make/`、`metadata/`、`maintenance/`、`plugin/` 各组通过 `init()` 自注册到 `apps/commands/registry/`，由 `admin.New()` 挂载到框架。插件命令通过 `ApplyPluginExtensions()` 调用 `commands.RegisterPlugin` 注入同一注册表。
 
-`apps/commands/schedule.go` 读取 `sys_crontab` 中 `enabled=1` 的任务注册到框架 `schedule.Schedule`：6 段（秒在前）规则由 `fiveFieldCron` 转为 5 段表达式，`singleton=1` 时应用 `WithoutOverlapping()`，执行结果写入 `sys_crontab_log`。
+`apps/admin/services/ops/scheduler.go` 的 `StartCrontabScheduler` 每秒读取 `sys_crontab` 中 `enabled=1` 的任务并按 6 段（秒在前）cron 规则匹配到期执行，支持秒级周期、动态 reload 与 `first_started` 首次标记；执行结果写入 `sys_crontab_log`，`last_running_time` 按 PHP 口径格式化。`apps/commands/schedule.go` 保留框架 `schedule.Schedule` 入口，target 仅允许白名单进程内命令。
 
 ## 其他基础构件
 

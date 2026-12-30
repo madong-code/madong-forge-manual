@@ -1,24 +1,24 @@
 # 4.8 中间件
 
-中间件分全局与路由分组两层：`backend/apps/shared/middleware/middleware.go` 注册全局 `Lang` 并替换框架 `HandleCORS`；`auth.go`、`operatelog.go`、`lang.go` 由 `backend/apps/admin/routes.go` 按路由组挂载。
+中间件分全局与路由分组两层：`backend/apps/shared/middleware/middleware.go` 注册全局 `Lang`、`RateLimiter` 并替换框架 `HandleCORS`；`auth.go`、`operatelog.go`、`lang.go` 由 `backend/apps/admin/routes.go` 按路由组挂载，`MemberJWT` 由 `backend/apps/api/routes/dispatch.go` 对前台 `/api/*` 挂载。
 
-## 全局栈：Lang 与 HandleCORS
+## 全局栈：Lang、RateLimiter 与 HandleCORS
 
 `middleware.Register(m *laravel.Middleware, cfg *config.Config)` 由 `backend/apps/admin/admin.go` 的 `Register` 调用：
 
 ```go
 // backend/apps/shared/middleware/middleware.go
 func Register(m *laravel.Middleware, cfg *config.Config) {
-	m.Global = append(m.Global, Lang{})
+	m.Global = append(m.Global, Lang{}, RateLimiter{})
 	// MCP 客户端使用 API Key 或 Bearer JWT，豁免 CSRF 校验
 	m.Replace(middleware.ValidateCSRFToken{
 		Except: []string{strings.Trim(appconfig.Get().MCP.Endpoint, "/")},
 	})
 	m.Replace(middleware.HandleCORS{
-		Paths:            []string{"adminapi/*", "upload/*", "install/*", "mcp", "mcp/*"},
+		Paths:            []string{"adminapi/*", "api/*", "upload/*", "install/*", "mcp", "mcp/*"},
 		AllowedOrigins:   []string{"*"},
 		AllowedMethods:   []string{"GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"},
-		AllowedHeaders:   []string{"Authorization", "Content-Type", "Accept-Language", "X-Tenant-Id", "X-Requested-With", "X-Mcp-Api-Key"},
+		AllowedHeaders:   []string{"Authorization", "Content-Type", "Accept-Language", "X-Tenant-Id", "X-Requested-With", "X-Mcp-Api-Key", "X-Visitor-Id"},
 		ExposedHeaders:   []string{"Authorization"},
 		AllowCredentials: false,
 		MaxAge:           time.Hour,
@@ -28,12 +28,15 @@ func Register(m *laravel.Middleware, cfg *config.Config) {
 
 | 项 | 配置 |
 | --- | --- |
-| CORS 路径 | `adminapi/*`、`upload/*`、`install/*`、`mcp`、`mcp/*` |
+| 全局中间件 | `Lang`（语言检测与 msg 本地化）→ `RateLimiter`（网关限流/限访） |
+| CORS 路径 | `adminapi/*`、`api/*`、`upload/*`、`install/*`、`mcp`、`mcp/*` |
 | 允许来源 | `*`；`AllowCredentials: false` |
 | 允许方法 | `GET`、`POST`、`PUT`、`PATCH`、`DELETE`、`OPTIONS` |
-| 允许请求头 | `Authorization`、`Content-Type`、`Accept-Language`、`X-Tenant-Id`、`X-Requested-With`、`X-Mcp-Api-Key` |
+| 允许请求头 | `Authorization`、`Content-Type`、`Accept-Language`、`X-Tenant-Id`、`X-Requested-With`、`X-Mcp-Api-Key`、`X-Visitor-Id` |
 | 暴露响应头 | `Authorization`；`MaxAge: 1h` |
 | CSRF 豁免 | 按 `mcp.endpoint` 动态排除 `/mcp`，详见 [6.2 配置与鉴权](../mcp/configuration.md) |
+
+`RateLimiter` 消费 `sys_rate_restrictions` 与 `sys_rate_limiter`，命中限访/超限返回 403，规则 CRUD 后通过 `InvalidateGatewayRules()` 失效缓存；详情见 [5.9 性能与运维监控](../advanced/performance.md)。
 
 `backend/apps/admin/web.go` 另提供 `route.Options("{path...}", corsPreflight)`，保证全局 CORS 列表之外的 OPTIONS 预检不落入 404 兜底。
 
@@ -48,6 +51,10 @@ func Register(m *laravel.Middleware, cfg *config.Config) {
 ## auth.go：JWTAuth 与 Permission
 
 详见 [4.7 认证与权限](permission.md)。要点：`JWTAuth` 读取 `Bearer` 令牌或 `?token=` 参数并验证；`Permission{Codes, Any}` 校验权限码（超管放行，缓存 `perm_codes_{id}` 5 分钟），失败返回 401 或 403。
+
+## member.go：前台会员 JWT
+
+`backend/apps/api/middleware/member.go` 的 `MemberJWT{Anon bool}` 服务 PHP `/api/*` 前台移植的 81 条端点：`Anon=false` 的 8 条需会员 JWT，其余匿名放行；同样支持 `Authorization: Bearer <token>` 与 `?token=`，使用 `jwt.ClientAPI = "api"` 的独立签发/校验客户端。由 `backend/apps/api/routes/dispatch.go` 在 `/api/{rest...}` 分发时按路由表 `anon` 标记挂载。
 
 ## operatelog.go：操作日志
 
@@ -78,7 +85,7 @@ route.Middleware(middleware.JWTAuth{}, middleware.OperateLog{}).Group(func(route
 })
 ```
 
-匿名端点（登录、验证码、公钥、刷新令牌、`/system/files/access-urls`、`/system/config/{kind}/{key}` 等）注册在 JWT 分组之外；`backend/apps/admin/dispatch.go` 的 `Dispatch` 在通配分发命中后再按目标表执行 `Permission{Codes: []string{target.perm}}`；`backend/apps/admin/plugin_routes.go` 为编译期插件路由手工串联 `JWTAuth` → `Permission` → `OperateLog`。
+匿名端点（登录、验证码、公钥、刷新令牌、`/system/files/access-urls`、`/system/config/{kind}/{key}` 等）注册在 JWT 分组之外；`backend/apps/admin/routes/dispatch_table.go` 的 `Dispatch` 在通配分发命中后再按目标表执行 `Permission{Codes: []string{target.perm}}`；`backend/apps/admin/routes/plugin_mount.go` 为编译期插件路由手工串联 `JWTAuth` → `Permission` → `OperateLog`。
 
 > 注意：日志中间件位于 `JWTAuth` 之后，因此未通过认证的登录请求不会被 `OperateLog` 记入 `sys_operate_log`；登录成败记录在 `sys_login_log` 中。
 

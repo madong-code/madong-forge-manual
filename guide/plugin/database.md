@@ -25,7 +25,7 @@ resource/database/
 
 `RollbackMigrations(ctx, p, key)` 在卸载且 `manifest.Uninstall.DropTables == true` 时执行：按 `migration LIKE 'plugin:<key>:%' ORDER BY id DESC` 查询记录，优先调用 Go 迁移的 `Down`，否则读取同名 `*.down.sql` 逆序回滚，并删除 `migrations` 记录。缺少回滚实现会报错。
 
-> 提示：示例插件 `backend/plugin/madong_demo/resource/database/migrations/0000_01_01_000000_create_demo_notes.go` 用 `schema.Create` 建 `demo_notes`（`id` 雪花 BIGINT、`title` VARCHAR(128)、`content` TEXT、`status` TINYINT、`created_at`/`updated_at` INT），`Down` 调用 `schema.DropIfExists`；种子 `demo_notes.json` 写入一条 `id=1` 的示例便签。
+> 提示：示例插件 `backend/plugin/demo/resource/database/migrations/0000_01_01_000000_create_demo_notes.go` 用 `schema.Create` 建 `demo_notes`（`id` 雪花 BIGINT、`title` VARCHAR(128)、`content` TEXT、`status` TINYINT、`created_at`/`updated_at` INT），`Down` 调用 `schema.DropIfExists`；种子 `demo_notes.json` 写入一条 `id=1` 的示例便签。
 
 ## 菜单注入（core/plugin/menus.go）
 
@@ -45,7 +45,7 @@ resource/database/
 | 固定标志 | `is_show=1`、`is_tab=1`、`is_link=0`、`is_cache=0`、`is_sync=0` |
 | 卸载清理 | `ClearPluginMenus(ctx, key)` 硬删除 `source='plugin:'+key` 的全部行 |
 
-示例 `backend/plugin/madong_demo/resource/data/menu/admin.json` 定义了三层节点：`plugin:madong_demo`（目录，路径 `/madong-demo`）→ `plugin:madong_demo:list`（菜单，路径 `/madong-demo/notes`）→ `plugin:madong_demo:create`（按钮）。其中 `list` 与 `create` 正是 `backend/plugin/madong_demo/internal/routes/routes.go` 中的 `Permission` 码。
+示例 `backend/plugin/demo/resource/data/menu/admin.json` 定义了三层节点：`plugin:demo`（目录，路径 `/demo`）→ `plugin:demo:list`（菜单，路径 `/demo/notes`，组件 `/demo/views/demo/index`）→ `plugin:demo:create`（按钮）。其中 `list` 与 `create` 正是 `backend/plugin/demo/internal/routes/admin.go` 中的 `Permission` 码。
 
 > 注意：`pid_code` 只能挂载到系统目录（`type=1`）；`ClearPluginMenus` 是硬删除，不会保留回收站记录。
 

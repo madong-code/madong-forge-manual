@@ -1,4 +1,4 @@
-# madong-forge 开发手册
+# madong-admin-go 开发手册
 
 本手册覆盖 **backend** 部分的源码架构、开发、扩展与部署说明。`template/*`（`template/admin`、`template/web`）为共用契约前端，不在本手册范围内。文档基于 `backend/` 真实源码编写，示例命令与字段均可在源码中定位。
 

@@ -41,7 +41,7 @@ LOG_LEVEL=info
 | `key` | `md5(accessToken)` | `md5("")` |
 | `user_id` / `ip` / `ip_location` / `os` / `browser` | 登录账号与 User-Agent 指纹（`Browser`、`OS`、`IPLocation`） | 同左 |
 
-`models.LoginLog` 对应 `backend/apps/shared/models/system.go`，`sys_login_log` 建了 `user_id` 索引。
+`models.LoginLog` 对应 `backend/apps/shared/models/sys_login_log.go`，`sys_login_log` 建了 `user_id` 索引。
 
 ## ops 日志查询端点
 

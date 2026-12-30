@@ -71,7 +71,7 @@ type Entry struct {
 | `madong-download:template` | 是（`-a`、`-w`、`-s`、`--admin-variant`、`--mirror`、`--method`、`-b`、`-f`、`--repo`） | 是 | `backend/apps/commands/install/template_download.go`；下载/更新共用契约前端 `template/admin`、`template/web` 与 `skills`，详见 [3.2 源码获取与下载](../../install/source.md) |
 | `cache:clear` | 否（`CacheClearCommand` 类型已定义但 `init()` 未注册） | 是 | `backend/apps/commands/maintenance/maintenance.go` |
 | `verify` | 否 | 是（兼容历史种子数据的 no-op，返回 `verify ok`） | `backend/apps/commands/registry/registry.go` |
-| `demo:notes-count` | 是 | 是 | `backend/plugin/madong_demo/register.go`，通过 `RegisterPlugin` 注册，来源 `"plugin"`，打印 `demo_notes` 记录数 |
+| `demo:notes-count` | 是 | 是 | `backend/plugin/demo/register.go`，通过 `RegisterPlugin` 注册，来源 `"plugin"`，打印 `demo_notes` 记录数 |
 
 > 注意：`backend/apps/commands/maintenance/maintenance.go` 中定义了 `CacheClearCommand`（`Name()` 为 `cache:clear`），但 `init()` 没有把它注册到 `registry`，只注册了同名的进程内 target。因此 `cache:clear` 出现在 `RegisteredTargets()` 而不一定出现在命令中心的 `Commands()` 中；Web 终端的 `cache.clear` 键固定调用 `go run . cache:clear`（见 [5.4 Web 终端](terminal.md)）。编写新命令时请以 `registry.Commands()` 与 `registry.RegisteredTargets()` 的实际返回为准。
 
@@ -84,7 +84,7 @@ type Entry struct {
 ```bash
 bash scripts/cli.sh list
 bash scripts/cli.sh madong-download:template --admin
-./madong.exe madong-plugin:sync --keys madong_demo   # 发布二进制也可用
+./madong.exe madong-plugin:sync --keys demo   # 发布二进制也可用
 go run . list
 go run . route:list
 go run . serve --port 8500

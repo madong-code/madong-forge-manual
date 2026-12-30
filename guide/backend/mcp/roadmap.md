@@ -95,7 +95,7 @@ func init() {
 
 ## 3. 在插件中注册工具
 
-插件工具放在 `backend/plugin/<key>/internal/mcp/`，并由插件根目录 `register.go` blank import；`bootstrap/plugin_imports.go` 只烘焙纳入主仓库管理（未被 `.gitignore` 忽略）的插件包，新增内置插件后需重新运行 `gen_plugin_imports.sh`。完整示例见插件包 `backend/plugin/madong_demo/internal/mcp/notes_count.go`：
+插件工具放在 `backend/plugin/<key>/internal/mcp/`，并由插件根目录 `register.go` blank import；`bootstrap/plugin_imports.go` 只烘焙纳入主仓库管理（未被 `.gitignore` 忽略）的插件包，新增内置插件后需重新运行 `gen_plugin_imports.sh`。完整示例见插件包 `backend/plugin/demo/internal/mcp/notes_count.go`：
 
 ```go
 package mcp
@@ -111,9 +111,9 @@ func init() {
 	coremcp.Register[struct{}, notesCountOut](coremcp.ToolSpec{
 		Name: "demo_notes_count", Title: "Demo Notes Count",
 		Description: "查看示例插件 demo_notes 记录数",
-		Permission: "", Source: "plugin:madong_demo", ReadOnly: true,
+		Permission: "", Source: "plugin:demo", ReadOnly: true,
 	}, func(ctx context.Context, _ *coremcp.CallToolRequest, _ struct{}) (*coremcp.CallToolResult, notesCountOut, error) {
-		count, err := svcn.Count(ctx) // madong/plugin/madong_demo/internal/services/note
+		count, err := svcn.Count(ctx) // madong/plugin/demo/internal/services/note
 		if err != nil {
 			return nil, notesCountOut{}, err
 		}
@@ -122,7 +122,7 @@ func init() {
 }
 ```
 
-在 `backend/plugin/madong_demo/register.go` 的 import 块追加 `_ "madong/plugin/madong_demo/internal/mcp"` 即可。插件只需导入 `madong/core/mcp`，不必直接依赖 MCP SDK；`tools/list` 与 `tool_catalog` 都会显示 `source=plugin:madong_demo` 的工具。
+在 `backend/plugin/demo/register.go` 的 import 块追加 `_ "madong/plugin/demo/internal/mcp"` 即可。插件只需导入 `madong/core/mcp`，不必直接依赖 MCP SDK；`tools/list` 与 `tool_catalog` 都会显示 `source=plugin:demo` 的工具。
 
 ## 4. 安全约束与测试
 

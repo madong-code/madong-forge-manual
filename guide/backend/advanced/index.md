@@ -1,13 +1,13 @@
 # 5.1 高级功能总览
 
-本节覆盖 madong-forge 中面向运维、开发工具和消息通知的高级能力，明确区分「已实现」与「当前未实现/仅预留」的边界，避免在二次开发时误判可用接口。
+本节覆盖 madong-admin-go 中面向运维、开发工具和消息通知的高级能力，明确区分「已实现」与「当前未实现/仅预留」的边界，避免在二次开发时误判可用接口。
 
 ## 已实现能力清单
 
 | 章节 | 能力 | 核心源码 | 关键约束 |
 | --- | --- | --- | --- |
 | [5.2 命令行](command.md) | 命令中心 registry、分组框架命令、进程内白名单 target | `backend/apps/commands/`、`backend/apps/commands/registry/registry.go` | 首次注册优先；`ExecuteTarget` 不启 shell |
-| [5.3 定时任务](crontab.md) | `sys_crontab` 调度、6 段 cron 转 5 段、singleton、执行日志 | `backend/apps/commands/schedule.go`、`backend/apps/admin/services/ops/crontab.go` | 系统 crontab 调用 `schedule:run`；target 白名单 |
+| [5.3 定时任务](crontab.md) | `sys_crontab` 秒级调度、6 段 cron、格式化 `last_running_time`、singleton、执行日志 | `backend/apps/admin/services/ops/scheduler.go`、`rows.go`、`backend/apps/commands/registry/registry.go` | 进程内 `StartCrontabScheduler` 动态 reload；target 白名单 |
 | [5.4 Web 终端](terminal.md) | 固定 argv 白名单、SSE 流式输出、配置持久化 | `backend/apps/admin/handlers/devtools/terminal/`、`backend/apps/admin/services/devtools/terminal/` | `sys_config` 白名单，5 分钟超时，无 shell 插值 |
 | [5.5 SSE 流式响应](sse.md) | `id/event/data` 帧、7 类事件、`Writer`、长连接路由 | `backend/core/foundation/sse/sse.go` | 路由 `.Timeout(0)`，`?token=` 传令牌 |
 | [5.6 文件上传](upload.md) | local / oss / cos / qiniu / s3 驱动、去重、base64、私有签名 URL、远程抓图、下载与导出 | `backend/apps/admin/handlers/files/files.go`、`backend/apps/admin/services/files/` | 按 `sys_config` 切换驱动；本地 `/upload/*` 可执行扩展名过滤 |

@@ -17,6 +17,22 @@
 | `GET/POST/DELETE /ops/rate-limiter`、`GET/PUT/DELETE /ops/rate-limiter/{id}`、`PUT /ops/rate-limiter/{id}/change-status` | `gateway:limiter:*` | `sys_rate_limiter` |
 | `GET/POST/DELETE /ops/rate-restrictions`、`GET/PUT/DELETE /ops/rate-restrictions/{id}`、`PUT /ops/rate-restrictions/{id}/status` | `gateway:blacklist:*` | `sys_rate_restrictions` |
 
+## 网关限流与限访 enforcement
+
+`sys_rate_limiter` 与 `sys_rate_restrictions` 的 CRUD 由 ops 端点提供，真正生效由全局中间件 `backend/apps/shared/middleware/ratelimiter.go` 的 `RateLimiter` 负责，已加入 `backend/apps/shared/middleware/middleware.go` 的 `m.Global`（位于 `Lang` 之后）。因此后台「网关管理」中创建/启用的规则会作用于所有非静态请求（跳过 `/`、`OPTIONS`、`/upload/*`、`/install/*`）：
+
+| 表 | 作用 | 关键列 |
+| --- | --- | --- |
+| `sys_rate_restrictions` | IP/路径限访名单（黑名单） | `enabled`、`priority`、`ip`、`methods`、`path`、`start_time`、`end_time`、`message` |
+| `sys_rate_limiter` | 按 IP 的请求频率限流 | `enabled`、`priority`、`match_type`、`ip`、`methods`、`path`、`limit_type`、`limit_value`、`ttl`、`message` |
+
+- 规则按 `priority desc, id desc` 加载，进程内缓存 2 秒；CRUD 变更调用 `InvalidateGatewayRules()` 立即失效缓存。
+- 匹配顺序：先执行所有命中的 `sys_rate_restrictions`（命中即拒绝，默认提示「拒绝访问」），再按第一条命中的 `sys_rate_limiter` 计数；计数超过 `limit_value` 返回 403（默认提示「请求过于频繁，请稍后再试」）。
+- `path` 支持精确匹配、`match_type=wildcard`（`*` 通配）与 `match_type=regex`（正则）；`methods` 支持 `*` 或具体方法；`start_time`/`end_time` 为 Unix 秒生效窗口。
+- 限流计数键为 `ip|method|path|name`，按 `ttl` 秒过期并在加载规则时清理过期键；`limit_type=user` 在键名追加 `:user` 区分。
+
+> 注意：限访与限流规则依赖数据库表；无规则时中间件直接放行，不产生额外查询开销。全局 CORS 也已扩展覆盖 `api/*` 与 `X-Visitor-Id` 请求头，配合前台 `/api/*` 使用。详见 [4.8 中间件](../basic/middleware.md)。
+
 ## Redis 监控
 
 `RedisMonitor(ctx)` 通过 `redis.From(ctx)` 调用 `client.Info(infoCtx)`（400ms 超时）解析 `INFO` 字段，输出：

@@ -27,7 +27,7 @@
 
 | 方式 | 场景 | 结果 |
 | --- | --- | --- |
-| 安装向导（推荐） | 访问 `/install`，通过 `/adminapi/install` SSE 流执行 | 建库、8 个基线迁移、除 `admin` 外的 6 个种子中的 5 个、创建 `id=1` 管理员、更新 `.env`、写 `install.lock` |
+| 安装向导（推荐） | 访问 `/install`，通过 `/adminapi/install` SSE 流执行 | 建库、9 个基线迁移、除 `admin` 外的 6 个种子中的 5 个、创建 `id=1` 管理员、更新 `.env`、写 `install.lock` |
 | 手工初始化 | 已有 `.env` 且手动执行 `go run . migrate` 与 `go run . db:seed` | 执行全部 8 个迁移与全部 6 个种子，含默认 `admin`/`123456` 超管；不会自动写 `install.lock` |
 
 > 提示：`install.lock` 最后写入，且 `Run()` 在发出任何进度事件前会先检查安装状态（锁文件或 `APP_INSTALLED=true`）；已安装系统再次请求安装流会返回 `runtime_error`「系统已安装，请勿重复安装」。需要重新安装时须先确认并移除 `backend/storage/install.lock`（旧版可能在 `backend/install.lock`），或显式设置 `APP_ALLOW_INSTALL=true`。

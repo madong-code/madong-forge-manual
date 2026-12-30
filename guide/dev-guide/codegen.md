@@ -47,7 +47,7 @@ bash scripts/gen_plugin_imports.sh --check  # 校验是否过期（质量门禁�
 ## 菜单与其他生成入口
 
 - 菜单种子同步不是代码生成，而是数据迁移：`laravel madong:migrate-admin-menu --sync` / `--full` 与 `laravel madong:migrate-web-menu --sync` / `--full`（`backend/apps/commands/config/menu.go`）。
-- 插件开发 CRUD 脚手架位于 `backend/apps/admin/handlers/plugin/develop.go` 的 `DevelopStore` / `scaffoldPackage`，对齐 `plugin/madong_demo` 生成 `register.go`（编译期迁移与语言包注册）、`install.go`（PHP 式安装/卸载钩子）、`config/info.json`（含 `template` 与 `uninstall` 默认配置）、`resource/database/migrations/0000_01_01_000000_create_<key>_tables.go`、`tests/plugin_test.go`（单个统一测试，不在 `internal/` 各层散落 `*_test.go`）、JSON 种子/菜单与 `resource/template/admin` 前端骨架；不再生成 `install.sql` 或 `*.up.sql` / `*.down.sql`。`icon` / `cover` 接受 `/upload/avatar/...` 上传路径、data URI 或 base64，统一写入 `public/icon.png`、`public/cover.png`，异常时回退占位 PNG；创建失败会回滚已生成的插件目录。
+- 插件开发 CRUD 脚手架位于 `backend/apps/admin/handlers/plugin/develop.go` 的 `DevelopStore` / `scaffoldPackage`，对齐 `plugin/demo` 生成 `register.go`（编译期迁移与语言包注册）、`install.go`（PHP 式安装/卸载钩子）、`config/info.json`（含 `template` 与 `uninstall` 默认配置）、`resource/database/migrations/0000_01_01_000000_create_<key>_tables.go`、`tests/plugin_test.go`（单个统一测试，不在 `internal/` 各层散落 `*_test.go`）、JSON 种子/菜单与 `resource/template/admin` 前端骨架；不再生成 `install.sql` 或 `*.up.sql` / `*.down.sql`。`icon` / `cover` 接受 `/upload/avatar/...` 上传路径、data URI 或 base64，统一写入 `public/icon.png`、`public/cover.png`，异常时回退占位 PNG；创建失败会回滚已生成的插件目录。
 - `backend/apps/admin/dispatch.go` 与 `backend/core/foundation/enums/catalog.go` 均标注 `DO NOT EDIT`，由生成脚本维护，需要调整时应修改生成规则并重新生成，不要直接改生成结果。
 - 发布构建：`backend/scripts/build-binary.sh` 先执行 `gen_plugin_imports.sh`，再复制插件包内前端资源到共用契约前端 `template/admin/src/plugin/{key}` 并构建 `backend/public/admin`。
 

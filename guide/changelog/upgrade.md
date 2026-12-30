@@ -1,6 +1,6 @@
 # 12.2 升级指南
 
-本节说明升级 `madong-forge` 及 `go.laravel.com` 依赖的标准流程，覆盖 `go.mod` / `go.work` 与插件子模块、forward-only 迁移、菜单同步、插件升级与备份、配置覆盖层级以及 `scripts/check.sh` 校验。当前版本基线见 [12.1 版本记录](index.md)。
+本节说明升级 `madong-admin-go` 及 `go.laravel.com` 依赖的标准流程，覆盖 `go.mod` / `go.work` 与插件子模块、forward-only 迁移、菜单同步、插件升级与备份、配置覆盖层级以及 `scripts/check.sh` 校验。当前版本基线见 [12.1 版本记录](index.md)。
 
 ## 1. 升级前准备
 

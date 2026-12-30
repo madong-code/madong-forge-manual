@@ -1,6 +1,6 @@
 # 10.3 前端静态资源
 
-本节说明 `madong-forge` 后台与安装向导的静态 SPA 如何由 Go 后端提供，包括 `/admin/*`、`/install/*`、`/upload/*` 的路由归属、`shared.SPAHandler` 与 `ServeWithGzip` 的行为，以及 `template/*` 共用契约前端与 `public/` 构建产物的关系。
+本节说明 `madong-admin-go` 后台与安装向导的静态 SPA 如何由 Go 后端提供，包括 `/admin/*`、`/install/*`、`/upload/*` 的路由归属、`shared.SPAHandler` 与 `ServeWithGzip` 的行为，以及 `template/*` 共用契约前端与 `public/` 构建产物的关系。
 
 ## 静态路由映射
 

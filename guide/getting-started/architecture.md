@@ -66,7 +66,7 @@ Drivers:  []db.Driver{mysql.Driver}
 | 顺序 | 包 | 为什么在此位置 |
 | --- | --- | --- |
 | 1 | `install.New()` | 安装向导在未初始化系统上也必须可访问 |
-| 2 | `api.New()` | `/adminapi/web/*` 前台站点接口先于 admin 的兜底分组注册 |
+| 2 | `api.New()` | `app.Bare(FrontendAPI)` 挂载 PHP 前台 `/api/*`（81 条端点，含 8 条会员 JWT） |
 | 3 | `admin.New()` | 末尾的 `/adminapi/{rest...}` 兜底分组承载其余管理端接口 |
 
 `admin.New()` 额外挂载 `commands.Commands()`、`commands.Schedule`、迁移、种子、监听器、任务与服务；命令中心本身不暴露 HTTP 路由，Web 终端 HTTP 层位于 `apps/admin/handlers/devtools/terminal` 与 `apps/admin/services/devtools/terminal`。

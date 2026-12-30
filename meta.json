@@ -1,8 +1,8 @@
 {
   "id": "manual",
-  "name": "madong-forge 开发手册",
+  "name": "madong-admin-go 开发手册",
   "type": "app",
-  "desc": "madong-forge 极速开发框架开发手册（单册独立文档，覆盖介绍、入门、安装、基础/高级功能、MCP 现状、插件、二开、Skills、部署、FAQ、更新日志；template/* 为共用契约前端）。源码：https://github.com/madong-code/madong-forge.git",
+  "desc": "madong-admin-go 极速开发框架开发手册（单册独立文档，覆盖介绍、入门、安装、基础/高级功能、MCP 现状、插件、二开、Skills、部署、FAQ、更新日志；template/* 为共用契约前端）。源码：https://github.com/madong-code/madong-admin-go.git",
   "version": "v5.x",
   "status": "active",
   "path": "./",

@@ -68,7 +68,7 @@ func NewWriter(w http.ResponseWriter) *Writer {
 SSE 端点必须关闭框架超时，否则长流会被取消：
 
 - `backend/apps/admin/routes.go`：`/plugin/{rest...}`、`/terminal`、`/terminal/{rest...}` 与末尾 `/{rest...}` 通配均调用 `.Timeout(0)`。
-- `backend/apps/api/routes.go`：`/web/{rest...}` 同样使用 `.Timeout(0)`。
+- `backend/apps/api/routes/dispatch.go`：`/api/{rest...}` 同样使用 `.Timeout(0)`。
 - `backend/apps/shared/middleware/auth.go`：`JWTAuth` 优先 `r.BearerToken()`，为空时回退 `r.URL.Query().Get("token")` 并去掉 `"Bearer "` 前缀，因此 `EventSource` 可传 `?token=Bearer%20<access_token>`。
 
 实际使用点：

@@ -1,6 +1,6 @@
 # AI-GUIDE · 给 AI / 贡献者
 
-本仓库是 `madong-forge` 的**单册开发手册**（Docsify 静态文档站），基于 `backend/` 真实源码编写，仅覆盖后端部分；`template/*` 为共用契约前端，不在本手册范围内。源码获取见 `https://github.com/madong-code/madong-forge.git`。本文件指导「如何在不动既有内容的前提下，追加或修订文档」。
+本仓库是 `madong-admin-go` 的**单册开发手册**（Docsify 静态文档站），基于 `backend/` 真实源码编写，仅覆盖后端部分；`template/*` 为共用契约前端，不在本手册范围内。源码获取见 `https://github.com/madong-code/madong-admin-go.git`。本文件指导「如何在不动既有内容的前提下，追加或修订文档」。
 
 ## 一、目录约定（必读）
 

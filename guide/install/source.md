@@ -1,21 +1,21 @@
 # 3.2 源码获取与下载
 
-本节给出 `madong-forge` 的源码获取地址、以项目根目录为起点的目录布局、`backend/` 与共用契约前端的关系，以及 `go.work` / `go.mod` 的模块组织方式，帮助确认源码完整后再进入安装流程。
+本节给出 `madong-admin-go` 的源码获取地址、以项目根目录为起点的目录布局、`backend/` 与共用契约前端的关系，以及 `go.work` / `go.mod` 的模块组织方式，帮助确认源码完整后再进入安装流程。
 
 ## 源码获取
 
-源码仓库地址：`https://github.com/madong-code/madong-forge.git`。获取 `madong-forge` 源码有两种方式，任选其一：
+源码仓库地址：`https://github.com/madong-code/madong-admin-go.git`。获取 `madong-admin-go` 源码有两种方式，任选其一：
 
 **方式一：Git 克隆（推荐，便于后续更新）**
 
 ```bash
-git clone https://github.com/madong-code/madong-forge.git
-cd madong-forge
+git clone https://github.com/madong-code/madong-admin-go.git
+cd madong-admin-go
 ```
 
 **方式二：下载 ZIP 归档**
 
-在浏览器打开 `https://github.com/madong-code/madong-forge`，点击 **Code → Download ZIP**，解压后得到项目根目录（如 `madong-forge-main/`）。
+在浏览器打开 `https://github.com/madong-code/madong-admin-go`，点击 **Code → Download ZIP**，解压后得到项目根目录（如 `madong-admin-go-main/`）。
 
 获取源码后，项目根目录下的 `backend/` 即本手册覆盖的 Go 后端；`template/*` 是共用契约前端（`template/admin`、`template/web`）。若仓库中不含 `template/*`，按下方「共用契约前端下载」补齐；**那个命令只下载共用契约前端，不下载后端源码**。
 
@@ -34,15 +34,15 @@ cd madong-forge
 
 | 目录 | 说明 |
 | --- | --- |
-| `backend/` | `madong-forge` 后端源码与运行目录，是安装与启动的工作目录 |
+| `backend/` | `madong-admin-go` 后端源码与运行目录，是安装与启动的工作目录 |
 | `template/admin` | 共用契约前端的管理端；开发期 `cd ../template/admin && pnpm dev`，生产构建产物在 `template/admin/dist` 并由后端 `/admin` 提供 |
-| `template/web` | 共用契约前端的会员端，配合 `apps/api` 的 `/adminapi/web/*` 接口 |
+| `template/web` | 会员端 Nuxt 前台，配合 `apps/api` 的 `/api/*` 接口（81 条，含会员 JWT） |
 
-> 注意：本手册只覆盖 `backend`；`template/*` 是共用契约前端（`template/admin`、`template/web`），仅说明与后端静态服务、配置路径的衔接。若只下载了 `madong-forge` 后端源码而没有 `template/*`，可用下面的 `madong-download:template` 命令一键补齐。
+> 注意：本手册只覆盖 `backend`；`template/*` 是共用契约前端（`template/admin`、`template/web`），仅说明与后端静态服务、配置路径的衔接。若只下载了 `madong-admin-go` 后端源码而没有 `template/*`，可用下面的 `madong-download:template` 命令一键补齐。
 
 ## 共用契约前端下载
 
-> 说明：本节的 `madong-download:template` 命令**不是获取 `madong-forge` 后端源码的方式**，仅用于补齐共用契约前端 `template/*`（及可选 `skills`）；执行前需先按上方步骤获取源码并进入 `backend/` 目录。
+> 说明：本节的 `madong-download:template` 命令**不是获取 `madong-admin-go` 后端源码的方式**，仅用于补齐共用契约前端 `template/*`（及可选 `skills`）；执行前需先按上方步骤获取源码并进入 `backend/` 目录。
 
 Go 后端在 `backend/apps/commands/install/template_download.go` 实现 `madong-download:template` 命令，同时注册为 CLI 与 crontab 进程内白名单 target。默认在项目根目录（即 `backend/` 的上一级，可用 `MADONG_WORKSPACE_ROOT` 覆盖）落盘：
 
@@ -135,7 +135,7 @@ use (
 )
 ```
 
-`backend/plugin/go.mod` 定义 `madong/plugin` 模块，内置示例插件 `madong_demo`。构建与质量检查脚本（如 `scripts/check.sh`）使用 `GOWORK=off` 分别测试主模块与 `plugin` 模块，避免工作区模式掩盖插件独立依赖问题。
+`backend/plugin/go.mod` 定义 `madong/plugin` 模块，内置示例插件 `demo`。构建与质量检查脚本（如 `scripts/check.sh`）使用 `GOWORK=off` 分别测试主模块与 `plugin` 模块，避免工作区模式掩盖插件独立依赖问题。
 
 ## 与安装前端的衔接
 

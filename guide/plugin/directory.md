@@ -4,7 +4,7 @@
 
 ## 完整目录树
 
-以 `backend/plugin/madong_demo/` 为例，标准插件包结构如下：
+以 `backend/plugin/demo/` 为例，标准插件包结构如下：
 
 ```text
 backend/plugin/{key}/
@@ -24,9 +24,7 @@ backend/plugin/{key}/
 │   │   └── menu/
 │   │       └── admin.json
 │   └── template/
-│       ├── admin/
-│       │   ├── api/madong_demo.ts
-│       │   └── views/madong_demo/index.vue
+│       ├── admin/                              # 与 PHP demo 插件前端资源对齐（含 api、views 等）
 │       └── web/                                # 前台前端资源（可选）
 ├── public/
 │   ├── icon.png
@@ -38,13 +36,20 @@ backend/plugin/{key}/
     │   ├── admin/note/note.go
     │   └── api/note/note.go
     ├── services/note/note.go
-    ├── models/note.go
-    ├── routes/routes.go
+    ├── models/                                 # 单表对应一个模型文件
+    │   ├── demo_notes.go
+    │   └── doc.go
+    ├── routes/                                 # 按 admin / api 拆分
+    │   ├── admin.go
+    │   ├── api.go
+    │   └── doc.go
     ├── enum/note_status.go
     └── lang/
         ├── zh_CN/common.json
         └── en/common.json
 ```
+
+> 示例插件 `demo` 的 `resource/template/` 已从 PHP `backend/plugin/demo/resource/template` 复制 153 个前端模板资源，并保留 Go 专属的 `admin/api/demo.ts` 与 `admin/views/demo/index.vue`；安装副本对齐在 `template/admin/src/plugin/demo/`。插件目录名、`config/info.json` 的 `key`、Go import 路径 `madong/plugin/demo`、权限码 `plugin:demo:*`、菜单路径 `/demo` 与翻译命名空间 `plugin.demo.*` 统一使用 `demo`。
 
 > 提示：`internal/` 是 Go 编译器强制的可见性边界：宿主代码与其他插件都不能导入 `backend/plugin/{key}/internal/` 下的包，跨插件交互须通过 `core/plugin` 注册完成。插件代码测试与相关测试脚本归属插件目录 `tests/`（单文件 `plugin_test.go`），不在 `internal/` 各板块或主仓库 `backend/tests/` 下散落插件测试。
 

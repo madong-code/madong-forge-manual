@@ -35,14 +35,17 @@ backend/
 ```text
 backend/apps/
 ├── admin/
-│   ├── admin.go, routes.go, web.go, dispatch.go, plugin_routes.go
+│   ├── admin.go, routes.go, web.go
+│   ├── routes/                  # 按域归档：mount.go, dispatch_table.go, routes_meta.json, plugin_mount.go 等
 │   ├── handlers/<resource>/     # 表现层，按资源分包
 │   ├── services/<domain>/       # 应用/领域层，持有 db.Table 查询
 │   ├── jobs/, listeners/, events/
 │   ├── views/, lang/            # go:embed 视图与 zh_CN/en 语言包
 ├── api/
-│   ├── api.go, routes.go, dispatch.go, plugin_routes.go
-│   ├── handlers/web/, services/web/   # 前台站点 /adminapi/web/*
+│   ├── api.go, routes.go
+│   ├── routes/                  # registry.go, dispatch.go, auth.go, member.go, site.go, system.go, upload.go
+│   ├── middleware/member.go     # 前台会员 JWT
+│   ├── handlers/<domain>/, services/<domain>/   # PHP 前台 /api/*（81 条）
 │   ├── views/, lang/
 ├── install/
 │   ├── install.go, routes.go, web.go
@@ -57,7 +60,7 @@ backend/apps/
 │   │                            # 按功能分组，各组 init() 自注册
 ├── shared/
 │   ├── shared.go, current_user.go, static.go
-│   ├── models/, enum/, middleware/, lang/
+│   ├── models/, enum/, middleware/, morph/, lang/
 └── (无 dao/、无应用级 schema/)
 
 backend/bootstrap/
@@ -69,7 +72,7 @@ backend/bootstrap/
 | 路径 | 说明 |
 | --- | --- |
 | `backend/apps/admin/` | 管理端主应用，注册 `/adminapi/*` 业务路由、`/admin` SPA、`/upload/*` 与全局中间件 |
-| `backend/apps/api/` | 前台站点 API 应用，负责 `/adminapi/web/*` |
+| `backend/apps/api/` | PHP 前台 `/api/*` 应用（81 条端点，含会员 JWT），原 `/adminapi/web/*` 已迁至 `apps/admin` |
 | `backend/apps/install/` | 安装向导应用，匿名探针、配置校验、SSE 安装与 `/install` 静态 SPA |
 | `backend/apps/commands/` | 纯命令中心 facade 与 crontab 调度；HTTP 终端层位于 `apps/admin/handlers/devtools/terminal` 与 `apps/admin/services/devtools/terminal` |
 | `backend/apps/shared/` | 公共行模型、枚举、中间件、静态 SPA 辅助、当前用户访问器与共享翻译 |
@@ -91,12 +94,15 @@ backend/core/
 
 backend/config/
 ├── app.json                 # //go:embed *.json 内嵌默认配置
+├── install.json             # install.env 环境识别与防误写入、install.download 下载配置
+├── review.json              # 内置审核多态映射与字段映射
+├── mcp.json                 # MCP 端点与鉴权配置
 ├── config.go                # Load / LoadFrom / Get / Abs / ProjectPath / applyEnv
 └── config_test.go
 
 backend/database/
 ├── factories/
-├── migrations/              # 8 个基线迁移与 migrations.go 注册表
+├── migrations/              # 9 个基线迁移与 migrations.go 注册表
 ├── schema/                  # schema.go 嵌入 schema:dump 产物
 └── seeders/                 # admin/configs/dicts/menus/levels 与 data/
 ```
@@ -105,7 +111,7 @@ backend/database/
 | --- | --- |
 | `backend/core/` | 框架基础设施，严格不依赖 `madong/apps/`，含通用 CRUD、JWT、SSE、国际化与插件引擎 |
 | `backend/config/` | 项目级路径配置三层覆盖；框架 DB/JWT/LOG 配置仍在 `.env` |
-| `backend/database/` | 框架应用数据库；`migrations.All` 8 个基线迁移，`seeders.All` 6 个种子；插件数据库放在 `plugin/<key>/` |
+| `backend/database/` | 框架应用数据库；`migrations.All` 9 个基线迁移，`seeders.All` 6 个种子；插件数据库放在 `plugin/<key>/` |
 | `backend/lang/` | 框架级回退语言包：`lang/zh_CN/{common,menu,messages,plugin}.json`、`lang/en/{common,envelope,menu,messages}.json` 与 `lang/lang.go` |
 
 ## 插件、静态资源、脚本与测试
@@ -113,7 +119,7 @@ backend/database/
 ```text
 backend/plugin/
 ├── go.mod, go.sum           # madong/plugin 模块
-└── madong_demo/
+└── demo/
     ├── register.go          # 编译期扩展注册入口
     ├── config/, resource/, public/
     └── internal/            # handlers/{admin,api}/, services/, models/, routes/, enum/, lang/
@@ -155,7 +161,7 @@ backend/.agents/skills/
 
 | 路径 | 说明 |
 | --- | --- |
-| `backend/plugin/` | 独立 Go module `madong/plugin`，内置示例插件 `madong_demo` 演示路由、枚举、翻译与命令注册 |
+| `backend/plugin/` | 独立 Go module `madong/plugin`，内置示例插件 `demo` 演示路由、枚举、翻译与命令注册 |
 | `backend/public/` | 静态文件根：`admin` 与 `install` 两套 SPA 以及站点 Logo/favicon |
 | `backend/storage/` | 运行时可写数据；上传文件与插件运行时状态均以这里为根，避免污染源码目录 |
 | `backend/scripts/` | 开发入口、质量门禁与发布构建脚本 |

@@ -32,7 +32,7 @@ return laravel.Options{
 | 3 | `ApplyPluginExtensions()` | 应用编译期插件的枚举、翻译与命令注册 |
 | 4 | `Packages` | 按 `install.New()` → `api.New()` → `admin.New()` 顺序安装三个 `laravel.Package` |
 | 5 | `Routes` | 统一 API 前缀 `/adminapi`，健康检查 `/up` |
-| 6 | `Drivers` | 仅注册 `mysql.Driver` |
+| 6 | `Drivers` | 注册 `mysql.Driver`、`postgres.Driver`、`sqlite.Driver`，由 `DATABASE_URL` scheme 选择 |
 
 `install` 与 `api` 先于 `admin` 注册，原因是 `admin` 的路由末尾包含 `/adminapi/{rest...}` 兜底分组；先注册安装与前台路由可避免被兜底吞掉。
 
@@ -112,7 +112,7 @@ return laravel.Options{
 Windows 无法 `dlopen` Go 插件，因此内置插件采用编译期注册：
 
 ```text
-plugin/<key>/register.go  (init() 调用 core/plugin.Register*Routes / RegisterEnums / RegisterTranslations / RegisterCommands)
+plugin/<key>/register.go  (init() 调用 core/plugin.Register*Routes / RegisterEnums / RegisterTranslations / RegisterMorphMaps / RegisterCommands)
         |
         v
 scripts/gen_plugin_imports.sh 生成 bootstrap/plugin_imports.go
@@ -120,14 +120,14 @@ scripts/gen_plugin_imports.sh 生成 bootstrap/plugin_imports.go
         |
         v
 bootstrap.ApplyPluginExtensions() 调用 plugin.Collected()
-  enum.Register / lang.RegisterPluginTranslation / commands.RegisterPlugin
+  morph.Configure / morph.Register / enum.Register / lang.RegisterPluginTranslation / commands.RegisterPlugin
         |
         v
-apps/admin/plugin_routes.go、apps/api/plugin_routes.go 在兜底路由前挂载插件路由
+apps/admin/routes/plugin_mount.go 与 apps/api/routes/dispatch.go 在兜底路由前挂载插件路由
 ```
 
 - 插件 Go 代码位于 `plugin/<key>/internal/`，Go 的 `internal` 规则使宿主与其他插件无法直接导入；跨插件交互通过 `core/plugin` 注册或共享表完成。
-- 插件路由可声明 `Group`（`core/plugin.GroupAdmin` / `core/plugin.GroupAPI`）与 `Permission`，`registerPluginRoutes` 会依次套用 `JWTAuth`、`Permission`（非空时）、`OperateLog`。
+- 插件路由可声明 `Group`（`core/plugin.GroupAdmin` / `core/plugin.GroupAPI` / `core/plugin.GroupPublicAPI`）与 `Permission`，`registerPluginMount` 会依次套用 `JWTAuth`、`Permission`（非空时）、`OperateLog`。
 - 插件模式由 `core/plugin/mode.go` 的 `Paths.Mode()` 决定：`auto` 时检测同级 `template/admin` 与 `template/web` 是否存在，决定 `source` 或 `binary`。
 
 详见 [2.2 架构概览](../getting-started/architecture.md) 与 [1.5 核心特性](./features.md)。

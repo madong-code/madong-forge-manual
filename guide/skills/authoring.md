@@ -1,6 +1,6 @@
 # 9.4 编写自定义 Skill
 
-本节说明 `backend/.agents/skills` 下自定义技能的 `SKILL.md` 约定、frontmatter 字段、目录组织方式，以及如何把 `madong-forge` 项目专属后端规则沉淀为团队可复用的技能。
+本节说明 `backend/.agents/skills` 下自定义技能的 `SKILL.md` 约定、frontmatter 字段、目录组织方式，以及如何把 `madong-admin-go` 项目专属后端规则沉淀为团队可复用的技能。
 
 ## 何时需要自定义 Skill
 
@@ -77,10 +77,10 @@ backend/.agents/skills/
 ```markdown
 ---
 name: madong-admin-api
-description: Adds /adminapi handlers, permission codes and route contract updates for madong-forge. Use when adding or changing admin endpoints.
+description: Adds /adminapi handlers, permission codes and route contract updates for madong-admin-go. Use when adding or changing admin endpoints.
 ---
 
-# madong-forge API Conventions
+# madong-admin-go API Conventions
 
 Read `backend/AGENTS.md`, `backend/apps/admin/routes.go` and sibling handlers before editing.
 

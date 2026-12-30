@@ -1,35 +1,36 @@
 # 5.3 定时任务
 
-定时任务以 `sys_crontab` 表为配置源，由 `backend/apps/commands/schedule.go` 的 `Schedule` 注册到框架调度器，执行时通过 `ExecuteTarget` 白名单调用进程内处理函数，结果写入 `sys_crontab_log`；系统 crontab 每分钟调用 `schedule:run` 触发调度。
+定时任务以 `sys_crontab` 表为配置源，由进程内秒级调度器 `backend/apps/admin/services/ops/scheduler.go` 的 `StartCrontabScheduler` 每秒扫描并执行到期任务；执行时通过 `ExecuteTarget` 白名单调用进程内处理函数，结果写入 `sys_crontab_log`。新增、修改、暂停或删除任务后无需重启服务。
 
-## 调度注册与 6 段 cron 转换
+## 进程内秒级调度
 
-`backend/apps/admin/admin.go` 通过 `app.Schedule(commands.Schedule)` 挂载；`Schedule(ctx, s *schedule.Schedule)` 读取 `sys_crontab` 中 `enabled = 1` 的行：
+`backend/bootstrap/http.go` 的 `Serve` 在 HTTP 服务启动后拉起调度器：
 
 ```go
-// backend/apps/commands/schedule.go
-func fiveFieldCron(rule string) string {
-	fields := strings.Fields(strings.TrimSpace(rule))
-	if len(fields) == 6 {
-		fields = fields[1:]
-	}
-	if len(fields) != 5 {
-		return ""
-	}
-	return strings.Join(fields, " ")
-}
+go svcops.StartCrontabScheduler(app.Context(ctx))
 ```
 
-6 段（秒在前）cron 规则由 `fiveFieldCron` 转为 5 段：如 `0 */5 * * * *` 丢弃秒字段得到 `*/5 * * * *`，`go.laravel.com/schedule` 接受 5 段表达式。非 5/6 段的规则被跳过；任务名取 `crontab:<title>`（title 为空时用任务 ID）。
+调度器每 1 秒读取一次 `sys_crontab` 中 `enabled = 1` 的行，用 `MatchesSixFieldCron(rule, now)` 判断当前秒是否命中 6 段 cron（秒在前，与 PHP workerman/crontab 一致），并按 `fired["<id>:<rule>"]` 去重避免同一秒重复触发；`pruneFiredKeys` 每 10 分钟清理过期键。命中的任务在 goroutine 中执行：
+
+- `first_started == 0`：按 PHP 首次启动行为只将 `first_started` 置 1 并更新 `updated_at`，本轮不执行 target；
+- `first_started == 1`：调用 `CrontabExecute(ctx, id)`，递增 `running_times`、更新 `last_running_time`、执行白名单 target 并写入 `sys_crontab_log`；
+- 非 6 段表达式直接跳过，不降级为 5 段；`singleton = 1` 的任务由 `CrontabExecute` 防止并发重入。
+
+> 提示：不再依赖操作系统 crontab 每分钟调用 `schedule:run` 驱动任务；`backend/apps/commands/schedule.go` 的 `Schedule` 仍保留作为框架调度入口（将 6 段丢弃秒字段转为 5 段），但秒级精度与动态 reload 由 `StartCrontabScheduler` 提供。
+
+## 6 段 cron 与周期文案
 
 | 字段 | 说明 |
 | --- | --- |
-| `rule` | 6 段 cron 表达式，由 `backend/apps/admin/services/ops/crontab.go` 的 `generateRule` 按 `task_cycle` 与周期字段生成 |
-| `singleton` | 为 `1` 时对调度作业调用 `job.WithoutOverlapping()`，防止上轮未结束前重入 |
-| `enabled` | `1` 才注册调度 |
+| `rule` | 6 段 cron 表达式（秒 分 时 日 月 周），由 `backend/apps/admin/services/ops/crontab.go` 的 `generateRule` 按 `task_cycle` 与 `cycle_rule` 生成 |
+| `singleton` | 为 `1` 时防止上轮未结束前重入 |
+| `enabled` | `1` 才由调度器执行 |
+| `first_started` | 首次命中只标记已启动，之后才真正执行 target |
 | `target` | 白名单进程内目标，例如 `verify`、`cache:clear`、`madong-plugin:list` |
 
-`generateRule` 支持 `task_cycle` 1~8（每天、每小时、每周、每月、每年、N 小时、N 分钟、N 秒），其中 N 秒要求 `second` 是 60 的因数；各周期字段做范围检查（minute 59、hour 23、day 31、week 6、month 12、second 59）。
+`generateRule` 支持 `task_cycle` 1~8（每天、每小时、每周、每月、每年、N 小时、N 分钟、N 秒），例如 30 秒周期生成 `*/30 * * * * *`；N 秒要求 `second` 是 60 的因数，各周期字段做范围检查（minute 59、hour 23、day 31、week 6、month 12、second 59）。
+
+列表展示字段由 `backend/apps/admin/services/ops/rows.go` 按 PHP `getDateText` / 周期文案口径填充：`FormatDateText` 将 `last_running_time` 格式化为「刚刚 / N秒前 / N分钟前 / N小时前 / 昨天 HH:MM / 前天 HH:MM / MM月DD日 HH:MM / MM月DD日 / YYYY年MM月DD日」，未执行时为 `--`；`DescribeRule` 输出「30秒」「每小时第N分」「每天H点M分」等可读 `rule_name`，避免把原始 Unix 秒或 cron 表达式直接展示给前端。
 
 ## ExecuteTarget 白名单：不启 shell
 
@@ -53,7 +54,7 @@ func ExecuteTarget(ctx context.Context, target string) (CommandResult, error) {
 
 ## 执行与 sys_crontab_log
 
-调度触发执行 `runScheduledCrontab(ctx, id)`：读取任务行、更新 `last_running_time` 与 `updated_at`、调用 `ExecuteTarget(ctx, stringValue(task.Target))`、计算 `running_time`（`%.2f` 秒），写入 `sys_crontab_log`：
+调度触发执行 `runScheduledCrontab(ctx, id)` 与手动执行共用 `CrontabExecute`，写入 `sys_crontab_log`：
 
 | 字段 | 内容 |
 | --- | --- |
@@ -68,17 +69,8 @@ func ExecuteTarget(ctx context.Context, target string) (CommandResult, error) {
 
 其他任务管理端点：`GET/POST/DELETE /ops/crontab`、`GET/PUT/DELETE /ops/crontab/{id}`、`PUT /ops/crontab/{id}/pause`、`PUT /ops/crontab/{id}/resume`、`GET/DELETE /ops/crontab-log...`。
 
-## 系统 crontab 接入
-
-在操作系统 crontab 中每分钟运行一次框架调度入口（Go 进程内注册了 `sys_crontab` 的任务列表）：
-
-```cron
-* * * * * cd /path/to/backend && go run . schedule:run >> /dev/null 2>&1
-```
-
-> 提示：进程内的 `Schedule` 只在启动时读取一次 `sys_crontab`；修改任务规则或启用状态后需重启 `schedule:run` 对应的常驻/周期进程才能让调度器重新加载，而手动执行端点会即时读取数据库。
-
 ## 相关章节
 
 - [5.2 命令行](command.md)：`ExecuteTarget` 与白名单 target 来源。
+- [5.9 性能与运维监控](performance.md)：网关限流/限访 enforcement 与 ops 端点。
 - [4.12 日志](../basic/log.md)：`sys_crontab_log` 与 ops 查询端点。

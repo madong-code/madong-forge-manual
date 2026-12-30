@@ -62,22 +62,22 @@ func (c *PluginLifecycleCommand) Arguments() []laravel.Argument {
 laravel madong-plugin:list
 
 # 安装本地示例插件
-laravel madong-plugin:install madong_demo --source local
+laravel madong-plugin:install demo --source local
 
 # 从远程包安装（默认源为 local，install 时显式指定 remote）
-laravel madong-plugin:install madong_demo --source remote
+laravel madong-plugin:install demo --source remote
 
 # 卸载插件
-laravel madong-plugin:uninstall madong_demo
+laravel madong-plugin:uninstall demo
 
 # 删除已卸载插件包
-laravel madong-plugin:delete madong_demo
+laravel madong-plugin:delete demo
 
 # 同步本地清单到 sys_plugin
 laravel madong-plugin:migrate
 
 # 仅处理某个插件的依赖声明
-laravel madong-plugin:install-deps --key madong_demo
+laravel madong-plugin:install-deps --key demo
 
 # 处理所有已安装插件的依赖声明
 laravel madong-plugin:install-deps
@@ -85,7 +85,7 @@ laravel madong-plugin:install-deps
 
 ## 插件自定义命令：demo:notes-count
 
-示例插件在 `backend/plugin/madong_demo/register.go` 中通过 `coreplugin.RegisterCommands` 注册：
+示例插件在 `backend/plugin/demo/register.go` 中通过 `coreplugin.RegisterCommands` 注册：
 
 ```go
 coreplugin.RegisterCommands(coreplugin.CommandRegistration{
@@ -110,4 +110,4 @@ laravel demo:notes-count
 
 输出形如 `demo_notes: 1`（示例种子写入一条记录）。
 
-> 注意：`backend/plugin/madong_demo/register.go` 的 `init()` 只有在插件被 `backend/bootstrap/plugin_imports.go` 静态导入时才执行；新增自定义命令后需运行 `bash scripts/gen_plugin_imports.sh` 并重新构建二进制。相关命令中心实现见 [8.4 编码规范与架构边界](../dev-guide/code-style.md)，安装流水线见 [7.3 安装与卸载生命周期](lifecycle.md)。
+> 注意：`backend/plugin/demo/register.go` 的 `init()` 只有在插件被 `backend/bootstrap/plugin_imports.go` 静态导入时才执行；新增自定义命令后需运行 `bash scripts/gen_plugin_imports.sh` 并重新构建二进制。相关命令中心实现见 [8.4 编码规范与架构边界](../dev-guide/code-style.md)，安装流水线见 [7.3 安装与卸载生命周期](lifecycle.md)。

@@ -1,6 +1,6 @@
 # 8.2 新增业务模块
 
-`madong-forge` 后端按**应用分组 + 四层架构**组织代码。新增业务模块时，应在 `backend/apps/admin/` 下按 `handlers/<resource>/`、`services/<domain>/`、`apps/shared/models/`、`apps/shared/enum/` 分层落位，并补齐路由、权限码与菜单种子。
+`madong-admin-go` 后端按**应用分组 + 四层架构**组织代码。新增业务模块时，应在 `backend/apps/admin/` 下按 `handlers/<resource>/`、`services/<domain>/`、`apps/shared/models/`、`apps/shared/enum/` 分层落位，并补齐路由、权限码与菜单种子。
 
 > 提示：本仓库没有 `dao/` 或 `schema/` 目录；服务层直接拥有查询，处理器层负责请求解析与响应封装。
 

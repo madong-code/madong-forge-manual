@@ -40,7 +40,8 @@
 - **目录与文件**：应用按资源/领域分组，文件名 `snake_case.go`；包名为目录基名，小写单数风格。
 - **处理器**：保持精简、资源导向，使用标准 CRUD 动作 `Index`、`Show`、`Create`、`Store`、`Edit`、`Update`、`Destroy`；不符合这些动词的操作建子资源包，不向既有资源追加自定义动词函数。
 - **服务层**：拥有业务编排与查询，直接传入 `context.Context`；使用 `db.Table` / `models` / `database` 时须绑定参数并白名单化用户可选的排序列，禁止拼接不可信输入到原始 SQL。
-- **模型**：纯 Go 结构体，不嵌入基类；每个字段带 `json` 标签，可空列用指针，有数据库默认值的列用 `db:",default"`；关系通过 `model` 标签声明，不依赖懒加载。
+- **模型**：纯 Go 结构体，不嵌入基类；每个字段带 `json` 标签，可空列用指针，有数据库默认值的列用 `db:",default"`；关系通过 `model` 标签声明，不依赖懒加载。采用「单表对应一个模型文件」：`apps/shared/models/sys_*.go`、`plugin/ai/internal/models/ai_*.go` 按 `TableName()` 命名；整行查询使用与真实表列严格一致的强类型 row struct，避免 `Get[map[string]any]`。
+- **路由归档**：应用根目录只保留薄门面（`apps/admin/routes.go`、`apps/api/routes.go`），域路由按资源拆到 `apps/<app>/routes/*.go` 并由 `Mount` 统一装配；插件路由按 `internal/routes/admin.go` 与 `api.go` 拆分。生成式分发表（`dispatch_table.go`、`routes_meta.json`）由脚本维护，不手工编辑。
 - **注释**：克制使用，只解释非显而易见的「为什么」，不逐行复述代码。
 - **结构**：优先清晰领域名、短函数与浅层次，不引入推测性的仓储或抽象包装。
 - **格式化**：`gofmt -l .` 必须为空；提交前可执行 `gofmt -w .` 与 `go vet ./...`。

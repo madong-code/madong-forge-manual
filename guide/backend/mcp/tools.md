@@ -51,7 +51,7 @@
 
 ## 2. 插件示例工具
 
-`backend/plugin/madong_demo/internal/mcp/notes_count.go` 注册 `demo_notes_count`（匿名可读、只读、`source=plugin:madong_demo`），调用 `plugin/madong_demo/internal/services/note.Count` 统计 `demo_notes` 记录数，输出 `{count}`。它演示了插件在不修改宿主代码的前提下注册 MCP 工具的方式，见 [6.3 接入与扩展指南](roadmap.md)。当前数据库若未安装 `madong_demo`，调用会返回 `Table '...demo_notes' doesn't exist`（工具已注册并到达服务层，属插件未安装的预期结果）。
+`backend/plugin/demo/internal/mcp/notes_count.go` 注册 `demo_notes_count`（匿名可读、只读、`source=plugin:demo`），调用 `plugin/demo/internal/services/note.Count` 统计 `demo_notes` 记录数，输出 `{count}`。它演示了插件在不修改宿主代码的前提下注册 MCP 工具的方式，见 [6.3 接入与扩展指南](roadmap.md)。当前数据库若未安装 `demo`，调用会返回 `Table '...demo_notes' doesn't exist`（工具已注册并到达服务层，属插件未安装的预期结果）。
 
 ## 3. 权限与验证
 

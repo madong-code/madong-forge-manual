@@ -4,17 +4,17 @@
 
 ## 配置分层与优先级
 
-`backend/config/config.go` 通过 `//go:embed *.json` 内嵌 `config/app.json`，在 `bootstrap.Options()` 的第一步 `config.Load()` 中按以下顺序解析（**从低到高**）：
+`backend/config/config.go` 通过 `//go:embed *.json` 内嵌 `config/app.json`、`config/install.json`、`config/mcp.json` 与 `config/review.json`，在 `bootstrap.Options()` 的第一步 `config.Load()` 中按以下顺序解析（**从低到高**）：
 
 ```text
-1. config/*.json 内嵌默认（config/app.json）
+1. config/*.json 内嵌默认（app.json / install.json / mcp.json / review.json）
 2. backend/config.local.json（可选，本地覆盖）
 3. MADONG_* 环境变量（最高优先级）
 ```
 
 `LoadFrom(base)` 先用 `loadEmbedded()` 载入默认 `Config`，再读取 `base/config.local.json`（若存在且 JSON 可解析）通过 `merge()` 合并非空字段，随后执行 `applyEnv(cfg)` 与 `normalize(cfg)`，最后缓存到 `current` 供 `config.Get()` 读取。相对路径由 `Config.Abs` 解析到 backend 根目录，共用契约前端路径由 `Config.ProjectPath` 解析（非 `binary` 模式且存在同级 `template` 目录时锚定到项目根目录，即 `backend/` 的上一级）。
 
-> 提示：`config.local.json` 为可选文件，不在源码仓库中跟踪；适合本地覆盖路径而不改动 `config/app.json`。
+> 提示：`config.local.json` 为可选文件，不在源码仓库中跟踪；适合本地覆盖路径而不改动 `config/app.json`。`config/review.json` 是审核多态配置本身（对应 PHP `config/morph_map.php` + `config/review.php`），直接反序列化到 `cfg.Review`，不是根 `Config` 的字段。
 
 ## 内嵌默认配置
 
@@ -73,9 +73,21 @@
 
 `LoadMarketConfig` 先以以上环境变量为兜底配置，再读取 `sys_config` 表中 `code='madong'` 行的 `content` JSON；该行中非空字段会覆盖环境变量。`SaveMarketConfig` 将配置 upsert 到 `sys_config` 的 `madong` 行，使后台修改无需重启即可生效。当 `AuthCode` 或 `AuthSecret` 为空时，市场列表类请求降级为空结果，远程下载地址请求返回「授权配置缺失」错误。
 
-### 安装器专用环境变量
+### 安装环境与下载配置（`config/config.go` 的 `applyEnv`）
 
-`backend/apps/install/services/install/doc.go` 的 `basePath()` 读取 `APP_BASE_PATH`（非 `MADONG_*` 前缀），用于指定 `.env` 与 `storage/install.lock` 所在应用根目录，未设置时回落到当前工作目录 `"."`。安装锁优先写入 `storage/`（可写运行时目录），同时兼容旧版根目录 `install.lock`；二进制只读部署可用 `APP_INSTALLED=true` 声明已安装，用 `APP_ALLOW_INSTALL=true` 显式开放重装。
+| 环境变量 | 对应字段 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `MADONG_INSTALL_ENVIRONMENT` | `install.env.environment` | `auto` | `auto` / `development` / `production`；`auto` 由 `APP_ENV` 推导 |
+| `MADONG_INSTALL_BASE_PATH` | `install.env.base_path` | 空 | 锚定 `.env` 与 `storage/install.lock` 所在应用根目录 |
+| `MADONG_INSTALL_AUTO_CREATE_DIRS` | `install.env.auto_create_dirs` | `false` | 环境检测是否自动创建目录与 `.env` |
+| `MADONG_INSTALL_ALLOW_IN_PRODUCTION` | `install.env.allow_in_production` | `true` | 生产环境是否允许安装/卸载/更新插件 |
+| `MADONG_INSTALL_DOWNLOAD_BRANCH` | `install.download.default_branch` | `main` | 下载默认分支 |
+| `MADONG_INSTALL_DOWNLOAD_METHOD` | `install.download.method` | `git` | 下载方式 |
+| `MADONG_INSTALL_DOWNLOAD_MIRROR` | `install.download.mirror` | `github` | 镜像源（`github`/`gitee`/`gitcode`） |
+| `MADONG_INSTALL_ADMIN_VARIANT` | `install.download.admin_variant` | `single` | 管理端模板变体 |
+| `MADONG_INSTALL_DOWNLOAD_FALLBACK` | `install.download.fallback_enabled` | `false` | 是否启用镜像回退 |
+
+`backend/apps/install/services/install/doc.go` 的 `basePath()` 优先级为 `APP_BASE_PATH`（非 `MADONG_*` 前缀） > `install.env.base_path` > `Config.BasePath` > 自动向上探测项目根。安装锁优先写入 `storage/install.lock`（可写运行时目录），同时兼容旧版根目录 `install.lock`；二进制只读部署可用 `APP_INSTALLED=true` 声明已安装，用 `APP_ALLOW_INSTALL=true` 显式开放重装。详见 [3.5 安装向导](../install/wizard.md)。
 
 ## 框架级 .env 配置分组
 

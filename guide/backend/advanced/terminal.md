@@ -29,6 +29,8 @@ Web 终端位于 `backend/apps/admin/handlers/devtools/terminal/` 与 `backend/a
 
 工作目录由 `Cwd` 模板解析：`{backend_root}` 为 `config.From(r).App.BasePath` 或 `os.Getwd()`，`{project_root}` 为其父目录；`install.admin` 与 `build.admin` 指向 `{project_root}/template/admin`。
 
+`backend/config/terminal.json` 中 `build.admin` 声明了 `publish_dist`：构建成功后，终端服务用纯 Go 文件复制把 `{project_root}/template/admin/dist` 替换为 `{backend_root}/public/admin`（对齐 PHP 版本构建后复制到 `public/*` 的行为），并在输出末尾打印「已同步构建产物到 ...」；若 dist 缺失或无 `index.html` 则命令判失败，无需手工复制或重启服务。
+
 配置持久化在 `sys_config` 的 `group_code="terminal"`、`code="config"` 行，`defaultConfig()` 中 `Enabled: true`、`NpmPackageManager: "pnpm"`、`Timeout: 300`、`Whitelist` 为 catalog 全部键。`SaveConfig` 只允许把 catalog 中存在的键写入 `Whitelist`，`npm_package_manager` 必须在 `pmTemplates`（`npm`/`cnpm`/`pnpm`/`yarn`）内，因此配置写入无法授权新命令。非法键触发整表重置为默认白名单。
 
 ## 5 分钟 execTimeout 与无 shell 插值

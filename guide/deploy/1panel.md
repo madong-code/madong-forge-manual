@@ -128,6 +128,9 @@ SESSION_DRIVER=
 SERVER_HOST=127.0.0.1
 SERVER_PORT=8500
 SERVER_SHUTDOWN_TIMEOUT=20
+
+# 演示/沙盒环境开关（默认关闭；演示站设为 true 后拦截敏感写操作）
+PLAYGROUND_ENABLE=false
 ```
 
 说明：
@@ -135,7 +138,7 @@ SERVER_SHUTDOWN_TIMEOUT=20
 - 新版二进制默认监听 `127.0.0.1:8500`（`--host/--port` 参数 > `SERVER_HOST/SERVER_PORT` 环境变量或 `.env` > 项目约定 `127.0.0.1:8500`）；仍建议显式写入 `SERVER_PORT=8500`，便于后续排查。若确认日志监听 `8000`，通常是使用了旧二进制或显式设置了 `SERVER_PORT=8000`。
 - `JWT_SECRET` 不能为空，否则启动时 panic；`APP_KEY`、数据库密码务必使用生产独立强密钥。
 - 密码含 URL 特殊字符时，`DATABASE_URL` 中的密码需要 URL 编码，同时保持 `DB_PASSWORD` 一致。
-- **二进制模式配置注意**：`serve` 启动时 `madong` 自身的 `config.Load()` 早于框架导出 `.env`，`.env` 里的 `MADONG_PLUGIN_MODE` 可能不会生效。推荐在 `/opt/madong/backend/config.local.json` 写入：
+- **二进制模式配置注意**：`serve` 现在会先把 `.env` 导出到进程环境再装配应用，`MADONG_PLUGIN_MODE`、`PLAYGROUND_ENABLE` 等写入 `.env` 即可生效；仍推荐在 `/opt/madong/backend/config.local.json` 显式写入：
 
 ```json
 {

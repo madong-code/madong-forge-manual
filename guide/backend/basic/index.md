@@ -34,7 +34,7 @@
 | [4.5 参数校验](validate.md) | `r.BindInto`、typed rules、内联校验、服务层正则 | `backend/apps/admin/handlers/auth/login_request.go` |
 | [4.6 查询协议与响应封装](schema.md) | `query.Parse` 过滤协议、`envelope` 业务码 | `backend/core/foundation/query/query.go`、`backend/core/foundation/envelope/envelope.go` |
 | [4.7 认证与权限](permission.md) | JWT 双令牌、权限码链路、RSA 与验证码 | `backend/core/foundation/jwt/`、`backend/apps/shared/middleware/auth.go` |
-| [4.8 中间件](middleware.md) | 全局 Lang/CORS、JWTAuth、OperateLog | `backend/apps/shared/middleware/middleware.go` |
+| [4.8 中间件](middleware.md) | 全局 Lang/CORS、JWTAuth、OperateLog、演示环境 Playground | `backend/apps/shared/middleware/middleware.go` |
 | [4.9 路由与分发](route.md) | 路由分组、生成式通配分发、SPA 与上传 | `backend/apps/admin/routes.go`、`backend/apps/admin/dispatch.go` |
 | [4.10 通用 CRUD](crud.md) | `Options[T]`、`InputFilter`、四种输出格式与树 | `backend/core/crud/crud.go`、`backend/core/foundation/tree/tree.go` |
 | [4.11 缓存](cache.md) | `CACHE_STORE=database`、`cache` 表、`cache:clear` | `backend/.env`、`backend/apps/commands/maintenance/maintenance.go` |

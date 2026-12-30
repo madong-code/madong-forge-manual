@@ -1,134 +1,92 @@
 # 10.6 Docker 部署说明
 
-本节如实说明当前仓库并未提供官方 Dockerfile 或 docker-compose 文件，并给出以现有产物为基础的**参考示例**，供团队自行维护容器化部署。
+项目根目录已内置官方容器化配置：`docker-compose.yml`、`.dockerignore` 与 `backend/Dockerfile`，包含 MySQL 8.0 与应用两个服务。编排以**项目根目录**为构建上下文，因此构建与容器内命令都能管理同级的 `template/*` 前端模板。
 
-## 仓库现状
+## 文件构成
 
-`backend/` 目录下不存在 `Dockerfile`、`.dockerignore`（backend 内）或 `docker-compose.yml`。源码中的官方发布路径是 `backend/scripts/build-binary.sh`，其最终产物清单为：
+| 文件 | 作用 |
+| --- | --- |
+| `docker-compose.yml` | 位于项目根目录；`mysql:8.0` + 应用服务，健康检查、命名卷持久化，并把 `./template/{admin,web,ai-client}` 绑定挂载到容器 |
+| `.dockerignore` | 排除 `.git`、各级 `.env`、`madong.exe`、`node_modules`、`dist`、`.tools/` 与本地日志 |
+| `backend/Dockerfile` | 多阶段镜像：构建阶段在 `node:20-bookworm-slim` 中叠加 Go 1.27，运行官方 `backend/scripts/build-binary.sh`；运行阶段为 `alpine:3.21` |
+
+构建阶段完整复用发布构建链路：`pnpm --dir template/admin install --frozen-lockfile` → `gen_plugin_imports.sh` → 将插件 Vue 页面拷入 `template/admin/src/plugin` → `pnpm build` 烘焙 `backend/public/admin` → `go build` 产出二进制。因此**无需事先在构建机执行 `build-binary.sh`**，且插件页面与模板改动会随镜像构建一起生效。
+
+## 目录布局与模板管理
+
+容器内保持与源码工作区一致的同级结构：
 
 ```text
-madong.exe, public/, config/, plugin/, storage/plugin/, .env
+/opt/madong/
+├── backend/                 # 应用根与二进制（不含 go.mod，config.Root() 指向此处）
+│   ├── madong
+│   ├── public/ config/ plugin/ lang/
+│   └── storage/             # 命名卷 madong_storage
+└── template/                # 绑定挂载宿主机 ./template/
+    ├── admin/
+    ├── web/
+    └── ai-client/
 ```
 
-因此下文所有 Dockerfile 与 compose 文件均为**示例，不是仓库内置文件**；部署前请按实际镜像仓库、密码策略与网络环境调整。
+`core/plugin/paths.go` 的 `Paths.Project = filepath.Dir(Base)` 解析到 `/opt/madong`，因此 `madong-download:template`、`madong-plugin:*` 等命令读写模板时直接落盘到宿主机 `./template/*`：
 
-> 注意：示例采用「先在构建机执行 `bash scripts/build-binary.sh` 生成 `madong.exe` 与 `public/admin`，再打包进运行时镜像」的方式。这样做的原因是构建脚本需要 `template/admin` 与 `pnpm` 来烘焙插件 Vue 页面，而二进制模式的目标镜像不需要 Go 工具链与共用契约前端 `template/`。
+```bash
+# 在容器内运行二进制 CLI（第一个 madong 为服务名，第二个为二进制名）
+docker compose exec -T madong madong madong-download:template --force
+docker compose exec -T madong madong madong-plugin:sync --keys demo
 
-## 示例 Dockerfile
-
-以下文件在示例中命名为 `Dockerfile.example`，**非仓库自带**：
-
-```dockerfile
-FROM debian:bookworm-slim
-
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends ca-certificates \
-    && rm -rf /var/lib/apt/lists/*
-
-WORKDIR /opt/madong
-
-# 以下路径由构建机执行 backend/scripts/build-binary.sh 后提供
-COPY madong.exe ./madong.exe
-COPY public/ ./public/
-COPY config/ ./config/
-COPY plugin/ ./plugin/
-COPY storage/ ./storage/
-COPY .env ./.env
-
-ENV APP_ENV=production \
-    APP_DEBUG=false \
-    MADONG_PLUGIN_MODE=binary \
-    SERVER_HOST=0.0.0.0 \
-    SERVER_PORT=8500
-
-RUN mkdir -p storage/app/public storage/plugin/backup storage/plugin/trash storage/plugin/temp
-
-EXPOSE 8500
-
-HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
-    CMD ["sh", "-c", "wget -qO- http://127.0.0.1:8500/up >/dev/null || exit 1"]
-
-ENTRYPOINT ["./madong.exe", "serve"]
+# 修改或更新模板/插件页面后重建镜像，重新烘焙 public/admin
+docker compose up --build -d
 ```
 
-> 提示：若 `wget` 不在精简镜像中，可移除 `HEALTHCHECK` 或改用 compose 侧探针；`/up` 是 `backend/bootstrap/app.go` 中 `Routes.Health` 注册的健康检查路径。
+容器显式设置了 `MADONG_PLUGIN_MODE=binary`：即使挂载了 `template/admin` 与 `template/web`，也不会因 `auto` 模式切换为 `source` 而在缺少 pnpm 的运行时尝试合并前端依赖。运行时镜像包含 `git` 与 `bash` 以供模板下载命令使用，但不包含 Node/pnpm；前端依赖安装与 SPA 构建发生在镜像构建阶段。
 
-## 示例 docker-compose.yml
+## 快速启动
 
-以下为**示例** `docker-compose.yml`，**非仓库自带**：
+在项目根目录执行：
 
-```yaml
-services:
-  mysql:
-    image: mysql:8.0
-    environment:
-      MYSQL_DATABASE: madong_go
-      MYSQL_USER: madong
-      MYSQL_PASSWORD: change-me
-      MYSQL_ROOT_PASSWORD: change-me-root
-    volumes:
-      - mysql_data:/var/lib/mysql
-    healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-u", "root", "-pchange-me-root"]
-      interval: 10s
-      timeout: 5s
-      retries: 10
-
-  madong:
-    build:
-      context: .            # 构建上下文为包含 madong.exe、public/、config/ 等的发布目录
-      dockerfile: Dockerfile.example
-    depends_on:
-      mysql:
-        condition: service_healthy
-    ports:
-      - "8500:8500"
-    environment:
-      APP_NAME: MadongAdmin
-      APP_ENV: production
-      APP_DEBUG: "false"
-      APP_URL: http://127.0.0.1:8500
-      LOG_CHANNEL: stderr
-      LOG_LEVEL: info
-      DATABASE_URL: mysql://madong:change-me@mysql:3306/madong_go
-      DB_HOST: mysql
-      DB_PORT: "3306"
-      DB_DATABASE: madong_go
-      DB_USERNAME: madong
-      DB_PASSWORD: change-me
-      JWT_SECRET: replace-with-64-hex-random-secret-generated-by-jwt-secret
-      JWT_ISSUER: webman
-      CACHE_STORE: database
-      DB_CACHE_TABLE: cache
-      DB_CACHE_LOCK_TABLE: cache_locks
-      QUEUE_CONNECTION: database
-      FILESYSTEM_DISK: local
-      MADONG_PLUGIN_MODE: binary
-      SERVER_HOST: 0.0.0.0
-      SERVER_PORT: "8500"
-    volumes:
-      - ./storage/app/public:/opt/madong/storage/app/public
-      - ./storage/plugin:/opt/madong/storage/plugin
-      - ./.env:/opt/madong/.env:ro
-    restart: unless-stopped
-
-volumes:
-  mysql_data:
+```bash
+docker compose up --build -d
+docker compose ps
 ```
 
-## 关键配置说明
+首次安装需约 8 GB 可用内存（`template/admin` 构建脚本设置 `NODE_OPTIONS=--max-old-space-size=8192`）。待 `mysql` 与 `madong` 均健康后，访问 `http://localhost:8500/install` 完成安装向导（创建表与管理账号）。健康检查路径为 `/up`。
 
-| 项目 | 说明 |
-| --- | --- |
-| `.env` | 容器进程环境优先于 `.env`；可在 compose 中挂载只读 `.env`，也可完全由 `environment` 提供。生产务必覆盖 `APP_DEBUG=false` 与独立 `JWT_SECRET` |
-| `DATABASE_URL` | 框架 MySQL 连接串，格式 `mysql://user:pass@host:3306/db`；与 `DB_*` 保持一致（见 `backend/apps/install/services/install/env.go`） |
-| 端口 `8500` | 容器内 `SERVER_HOST=0.0.0.0`、`SERVER_PORT=8500`，映射到宿主机 `8500:8500`；框架默认监听 `127.0.0.1:8000`，必须显式设置 |
-| `MADONG_PLUGIN_MODE=binary` | 容器内无 `template/admin` 与 `template/web`，显式指定二进制模式，避免依赖共用契约前端部署 |
-| 上传与插件卷 | 挂载 `storage/app/public`（`/upload/*` 文件）与 `storage/plugin`（插件备份、安装标记、发布包）以保证持久化 |
-| 数据库迁移 | 容器启动前或发布步骤中执行一次 `./madong.exe migrate --force`（框架 `go.laravel.com/docs/deployment.md` 的 `--force` 用法），确保 `cache`、`cache_locks`、`jobs` 等表存在 |
-| 定时任务 | 容器内不内置 cron；可在宿主机系统 crontab 调用 `docker compose exec -T madong ./madong.exe schedule:run`，或另起一个运行相同镜像、入口为 `schedule:run` 的 sidecar 服务 |
+生产环境请覆盖下表中的默认开发密钥，根目录的 `.env` 可直接作为 compose 的变量文件（不会与 `backend/.env` 冲突）：
 
-> 注意：多实例部署时，`storage/app/public` 与 `storage/plugin` 不能各自使用本地卷，否则上传文件与插件状态不一致；`CACHE_STORE` 也必须选择所有实例共享的 `database` 或 `redis`，否则 `WithoutOverlapping` 缓存锁失效。
+```bash
+openssl rand -hex 32        # JWT_SECRET
+openssl rand -base64 32     # APP_KEY（加 "base64:" 前缀）
+docker compose --env-file .env.production up --build -d
+```
+
+| 变量 | 默认值（仅开发） | 说明 |
+| --- | --- | --- |
+| `APP_PORT` | `8500` | 宿主机映射端口，容器内固定 `8500` |
+| `APP_URL` | `http://localhost:8500` | 对外访问地址 |
+| `APP_KEY` | 与开发 `.env` 相同 | 生产必须独立生成 |
+| `JWT_SECRET` | 与开发 `.env` 相同 | 生产必须独立生成；为空会在启动时 panic |
+| `MYSQL_DATABASE` / `MYSQL_USER` / `MYSQL_PASSWORD` | `madong_go` / `madong` / `change-me` | 需与 `DATABASE_URL`、`DB_*` 保持一致 |
+| `MYSQL_ROOT_PASSWORD` | `change-me-root` | MySQL root 密码，供健康检查使用 |
+| `LOG_LEVEL` | `info` | 日志级别，日志统一输出到 `stderr` |
+
+compose 中显式设置了 `SERVER_HOST=0.0.0.0`、`SERVER_PORT=8500`、`MADONG_PLUGIN_MODE=binary`、`CACHE_STORE=database`、`QUEUE_CONNECTION=database`、`FILESYSTEM_DISK=local`。框架默认监听 `127.0.0.1:8000`，不可省略这些变量。
+
+## 数据与运维
+
+- 持久化卷：`mysql_data`（数据库文件）与 `madong_storage`（`/opt/madong/backend/storage`，含 `install.lock`、`app/public` 上传文件与 `plugin` 运行时状态）。`template/*` 使用宿主机绑定挂载，直接随源码目录留存。
+- 配置来源：容器 `environment` 优先，不依赖 `backend/.env`；安装向导生成的 `.env` 写在容器可写层，如需以向导写入的配置为准可执行 `docker compose restart madong`。
+- 定时任务：`serve` 进程内已通过 `svcops.StartCrontabScheduler` 每秒轮询执行 `sys_crontab` 中 6 段规则的启用任务，无需额外 `schedule:run` sidecar。手动执行可运行 `docker compose exec -T madong madong schedule:run`。
+- 常用命令：
+
+```bash
+docker compose logs -f madong
+docker compose exec -T madong madong cache:clear
+docker compose exec -T madong madong schedule:list
+docker compose down              # 停止但保留卷
+```
+
+- 多实例部署：`storage/app/public` 与 `storage/plugin` 必须换成共享存储（或将上传切换为 oss/cos/qiniu/s3 云驱动），`CACHE_STORE` 须为共享的 `database` 或 `redis`，否则 `WithoutOverlapping` 缓存锁失效；此时把 `mysql` 替换为外部数据库并移除 `depends_on`。
 
 ## 相关阅读
 
